@@ -16,7 +16,8 @@ var v := {}
 var mia := {}
 var sel := []
 var inviata := -1
-var scelte := {"esp": "base", "obiettivi": true, "conquiste": false, "invasione": false, "promo": false, "due": false, "ia": 2, "liv": 2, "nome": "Comandante", "audio": true}
+var scelte := {"esp": "base", "obiettivi": true, "conquiste": false, "invasione": false, "promo": false, "due": false, "ia": 2, "liv": 2, "nome": "Comandante", "audio": true, "diff": 2}
+var solo := false              # solitario contro il robot
 var posti := []                # lobby: {uid, nome}
 var url_stanza := ""
 var errore := ""
@@ -123,6 +124,7 @@ func _menu() -> void:
 	if salvata != "":
 		B.append(["Riprendi la partita", "Continua da dove eri rimasto", _riprendi_locale])
 	B.append(["Gioca contro la IA", "Tu e da 1 a 5 avversari artificiali", func(): _prepara("ia")])
+	B.append(["Solitario contro il robot", "L'avversario a dadi di The Gathering Storm", func(): _prepara("solo")])
 	B.append(["Tavolo sulla TV", "Lo schermo fa da tavolo, si gioca dai telefoni con il QR code", func(): _prepara("tv")])
 	B.append(["Partita online", "Apri una stanza e invita gli amici", func(): _prepara("online")])
 	B.append(["Entra in una stanza", "Con il codice di 4 lettere", _chiedi_stanza])
@@ -146,6 +148,9 @@ func _menu() -> void:
 
 func _prepara(q: String) -> void:
 	modo = q
+	if q == "solo":
+		_prepara_solo()
+		return
 	schermata = "prepara"
 	var c := _pagina()
 	var W := _dim().x
@@ -236,6 +241,82 @@ func _prepara(q: String) -> void:
 	_metti(c, g, Rect2(W - mx - 380, by, 380, 72))
 	g.grab_focus()
 
+func esp_solo() -> String:
+	return scelte.esp if scelte.esp in ["base", "gs", "rvi", "bow"] else "gs"
+func _prepara_solo() -> void:
+	schermata = "prepara"
+	var c := _pagina()
+	var W := _dim().x
+	var H := _dim().y
+	var mx := W * .05
+	var w := W - mx * 2
+	_metti(c, UI.titolo("Solitario contro il robot", 50), Rect2(mx, 28, w, 64))
+	_metti(c, UI.testo("Scegli il gioco", 26, UI.GRIGIO), Rect2(mx, 98, w, 34))
+	var tw := (w - 5 * 16) / 6
+	var ih := tw * .80
+	var th := ih + 104
+	var desc := {"base": "Il robot parte da 5 mondi diversi", "gs": "9 mondi iniziali", "rvi": "12 mondi, con Gathering Storm", "bow": "16 mondi e il prestigio, con le due precedenti"}
+	for k in 4:
+		var e: Array = VOCI_ESP[k]
+		var att: bool = esp_solo() == e[0]
+		var b := UI.bottone_scuro("", func():
+			scelte.esp = e[0]
+			suona("tocca")
+			_prepara("solo"), tw, 24)
+		b.add_theme_stylebox_override("normal", UI.riquadro(Color(0.14, 0.22, 0.38) if att else Color(0.05, 0.08, 0.15, .95), UI.ORO if att else Color(UI.NEON, .4), 4 if att else 2, 10, 6))
+		_metti(c, b, Rect2(mx + k * (tw + 16), 138, tw, th))
+		var at := AtlasTexture.new()
+		at.atlas = UI.img("carte/%s.webp" % e[3])
+		at.region = Rect2(72, 124, 384, 330)
+		var im := UI.quadro(at, Vector2(tw - 12, ih - 8))
+		im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		im.position = Vector2(6, 6)
+		b.add_child(im)
+		var l := UI.titolo(e[1], int(minf(28, tw / 9.5)), UI.ORO if att else UI.GHIACCIO)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_metti(b, l, Rect2(4, ih + 2, tw - 8, 36))
+		var p := UI.paragrafo(desc[e[0]], tw - 20, 19, UI.GRIGIO)
+		p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_metti(b, p, Rect2(10, ih + 40, tw - 20, 54))
+	# che cos'è il robot, con le facce dei suoi dadi
+	var px := mx + 4 * (tw + 16) + 14
+	var pw := W - mx - px
+	var fw := minf(62.0, (pw - 7 * 6) / 8)
+	var facce := ["I", "II", "III", "s", "x", "V", "u", "R"]
+	for k in 8:
+		var q := UI.quadro(UI.img("robot/d_%s.webp" % facce[k]), Vector2(fw, fw))
+		q.position = Vector2(px + k * (fw + 6), 140)
+		c.add_child(q)
+	_metti(c, UI.paragrafo("Tu scegli due azioni a round, il robot tira due dadi. Non ha beni né poteri: pesca un mazzetto coperto, gira le carte e gioca le prime adatte, pagando con il credito. L'economia gli dà gettoni PV.\n\nIl suo mondo iniziale, tirato a sorte, cambia il suo carattere.", pw, 24), Rect2(px, 140 + fw + 18, pw, th - fw - 18))
+	var y := 138 + th + 34
+	_metti(c, UI.testo("Difficoltà", 26, UI.GRIGIO), Rect2(mx, y, 340, 34))
+	var D := [["Facile", "Uno sviluppo da 6 PV"], ["Media", "Due sviluppi da 6 PV"], ["Difficile", "Tre sviluppi da 9 PV"]]
+	var dw := minf(270.0, (w * .64 - 40) / 3)
+	for k in 3:
+		var att: bool = scelte.diff == k + 1
+		var b := UI.bottone_scuro("", func():
+			scelte.diff = k + 1
+			suona("tocca")
+			_prepara("solo"), dw, 24)
+		b.add_theme_stylebox_override("normal", UI.riquadro(Color(0.14, 0.22, 0.38) if att else Color(0.05, 0.08, 0.15, .95), UI.ORO if att else Color(UI.NEON, .4), 3 if att else 2, 10, 6))
+		_metti(c, b, Rect2(mx + k * (dw + 16), y + 42, dw, 96))
+		_metti(b, UI.titolo(D[k][0], 30, UI.ORO if att else UI.GHIACCIO), Rect2(16, 6, dw - 24, 42))
+		_metti(b, UI.testo(D[k][1], 20, UI.GRIGIO), Rect2(16, 52, dw - 24, 32))
+	var nx := mx + w * .66
+	_metti(c, UI.testo("Il tuo nome", 26, UI.GRIGIO), Rect2(nx, y, 300, 34))
+	var e := LineEdit.new()
+	e.text = scelte.nome
+	e.max_length = 14
+	e.placeholder_text = "Il tuo nome"
+	e.add_theme_font_size_override("font_size", 28)
+	e.add_theme_stylebox_override("normal", UI.riquadro(Color(0.02, 0.03, 0.07), Color(UI.NEON, .6), 2, 8, 12))
+	e.text_changed.connect(func(t): scelte.nome = t)
+	_metti(c, e, Rect2(nx, y + 42, w * .34, 62))
+	var by := H - 104
+	_metti(c, UI.bottone_scuro("Indietro", _menu, 200, 30), Rect2(mx, by, 200, 72))
+	var g := UI.bottone("Inizia", func(): _comincia(), 380, 34, UI.ORO)
+	_metti(c, g, Rect2(W - mx - 380, by, 380, 72))
+	g.grab_focus()
 func _salva_scelte() -> void:
 	rete.salva("racegalaxy_scelte", JSON.stringify(scelte))
 func _comincia() -> void:
@@ -243,6 +324,9 @@ func _comincia() -> void:
 	if scelte.nome.strip_edges() == "":
 		scelte.nome = "Comandante"
 	posti = []
+	solo = modo == "solo"
+	if solo:
+		modo = "ia"
 	if modo == "ia":
 		_avvia_partita()
 		return
@@ -334,6 +418,12 @@ func _avvia_partita() -> void:
 	var gg := []
 	if modo == "ia":
 		gg.append({"uid": "io", "nome": scelte.nome, "col": 0})
+		if solo:
+			m = Motore.new()
+			m.nuova({"esp": esp_solo(), "robot": true, "diff": scelte.diff}, gg + [{"nome": "Robot", "ia": true, "col": 5}])
+			_nuovo_codice()
+			_entra_gioco()
+			return
 		var N := NOMI_IA.duplicate()
 		N.shuffle()
 		for k in scelte.ia:
@@ -343,11 +433,13 @@ func _avvia_partita() -> void:
 			gg.append({"uid": p.uid, "nome": p.nome, "ia": p.get("ia", false), "liv": scelte.liv, "col": gg.size()})
 	m = Motore.new()
 	m.nuova({"esp": scelte.esp, "obiettivi": scelte.obiettivi, "conquiste": scelte.conquiste, "invasione": scelte.invasione, "promo": scelte.promo, "due": scelte.due}, gg)
+	_nuovo_codice()
+	_entra_gioco()
+func _nuovo_codice() -> void:
 	codice_partita = ""
 	for k in 6:
 		codice_partita += "ABCDEFGHJKLMNPQRSTUVWXYZ"[randi() % 24]
 	tav.visti = {}
-	_entra_gioco()
 func _entra_gioco() -> void:
 	schermata = "gioco"
 	finestra = ""
@@ -806,7 +898,7 @@ func _rivincita() -> void:
 	for g in m.S.g:
 		gg.append({"uid": g.uid, "nome": g.nome, "ia": g.ia, "liv": g.liv, "col": g.col})
 	var cfg: Dictionary = {}
-	for k in ["esp", "obiettivi", "conquiste", "invasione", "promo", "due"]:
+	for k in ["esp", "obiettivi", "conquiste", "invasione", "promo", "due", "robot", "diff"]:
 		cfg[k] = m.S.cfg.get(k, false)
 	m = Motore.new()
 	m.nuova(cfg, gg)

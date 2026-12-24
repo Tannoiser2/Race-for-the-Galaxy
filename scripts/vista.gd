@@ -26,6 +26,8 @@ static func fai(m: Motore) -> Dictionary:
 		v.g.append({"nome": g.nome, "uid": g.uid, "ia": g.ia, "col": g.col, "num": g.get("num", 0), "tab": g.tab.map(func(u): return [u, S.t[u]]), "beni": beni, "pv": g.pv, "pre": g.pre, "mano": g.mano.size(),
 			"az": g.az if S.rivelate else [], "scelto": not g.az.is_empty(), "extra": g.extra if S.rivelate else "", "danni": g.danni, "premi": g.premi, "contrib": g.contrib, "mil": m.militare(L), "milx": m.militare_xeno(i) if S.cfg.invasione else 0,
 			"tot": p.tot, "attende": g.pend != null, "sotto": g.sotto.size(), "nuove": g.posati, "stat": g.stat, "spec": g.speciale})
+		if g.has("rob") and g.rob.has("cr"):
+			v.g[-1].rob = g.rob
 		if g.ia:
 			continue
 		var d: Variant = g.pend

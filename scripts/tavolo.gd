@@ -231,6 +231,28 @@ func gettone(ic: String, val: String, x: float, y: float, h: float, col := UI.GH
 	var w := UI.font_numeri.get_string_size(val, HORIZONTAL_ALIGNMENT_LEFT, -1, int(h * .92)).x + 6
 	etichetta(val, Rect2(x + h + 3, y, w + 6, h), int(h * .92), col, UI.font_numeri, HORIZONTAL_ALIGNMENT_LEFT, padre)
 	return x + h + w + 16
+func icona_robot(n: String, x: float, y: float, h: float, larg := 1.0) -> float:
+	var t := UI.quadro(UI.img("robot/%s.webp" % n), Vector2(h * larg, h))
+	t.position = Vector2(x, y)
+	add_child(t)
+	return x + h * larg
+func pista_robot(b: Dictionary, mazzetto: int, x: float, y: float, h: float) -> float:
+	## mazzetto, credito, economia, sviluppi da 6 ancora da giocare, dadi e faccia che vale il simbolo robot
+	x = gettone("mano", str(mazzetto), x, y, h)
+	for k in [["credito", b.cr, 1.37], ["economia", b.eco, 1.11]]:
+		x = icona_robot(k[0], x, y, h, k[2]) + 5
+		etichetta(str(int(k[1])), Rect2(x, y, h, h), int(h * .92), UI.GHIACCIO, UI.font_numeri)
+		x += h * .62 + 14
+	x = gettone("s6", str(int(b.sei)), x, y, h)
+	x = icona_robot("d_R", x, y, h) + 5
+	etichetta("=", Rect2(x, y, h * .6, h), int(h * .9), UI.GHIACCIO, UI.font_numeri)
+	x = icona_robot("d_" + ("u" if b.eq == "*" else str(b.eq)), x + h * .55, y, h) + 22
+	if not b.dadi.is_empty():
+		etichetta("Dadi", Rect2(x, y, h * 1.9, h), int(h * .7), UI.GRIGIO)
+		x += h * 1.6
+		for f in b.dadi:
+			x = icona_robot("d_" + ("u" if f == "*" else str(f)), x, y, h) + 6
+	return x + 10
 func gettone_pv(val: String, x: float, y: float, h: float) -> float:
 	var t := UI.quadro(UI.icona_t("pv"), Vector2(h * 1.15, h * 1.15))
 	t.position = Vector2(x, y - h * .07)
@@ -341,9 +363,12 @@ func riquadro_giocatore(r: Rect2, i: int, grande := false) -> void:
 			cp.position = Vector2(x - 8, iy - ih * .1)
 			add_child(cp)
 			x += ih
-	x = gettone("mano", str(int(g.mano)), x, iy, ih)
-	x = gettone("mil", ("+" if g.mil > 0 else "") + str(int(g.mil)), x, iy, ih, Color(1, .72, .72))
-	if v.has("inv") and not stretto:
+	if g.has("rob"):
+		x = pista_robot(g.rob, int(g.mano), x, iy, ih)
+	else:
+		x = gettone("mano", str(int(g.mano)), x, iy, ih)
+		x = gettone("mil", ("+" if g.mil > 0 else "") + str(int(g.mil)), x, iy, ih, Color(1, .72, .72))
+	if v.has("inv") and not stretto and not g.has("rob"):
 		x = gettone("mx", str(int(g.milx)), x, iy, ih, Color(.75, .82, 1))
 		if g.premi + g.contrib > 0:
 			etichetta("Difesa %d PV" % g.premi, Rect2(x, y, 130, hh), int(hh * .5), UI.ORO)
@@ -356,6 +381,8 @@ func riquadro_giocatore(r: Rect2, i: int, grande := false) -> void:
 		stato = "sceglie" if g.attende else "pronto"
 	elif g.attende:
 		stato = "sta scegliendo" if io != i else "tocca a te"
+	if g.has("rob"):
+		stato = ""
 	if stato != "" and dx - x > 90:
 		var l := etichetta(stato, Rect2(dx - 130, y, 130, hh), int(hh * .5), UI.ORO if g.attende else UI.VERDE, UI.font_testo, HORIZONTAL_ALIGNMENT_RIGHT)
 		if g.attende:
@@ -392,13 +419,17 @@ func riquadro_giocatore(r: Rect2, i: int, grande := false) -> void:
 		cx += occ
 		cw -= occ
 	var n: int = g.tab.size()
-	var gr := griglia(maxi(n, 6 if grande else 7), cw, ch)
+	var segn: int = g.rob.posti if g.has("rob") else 0
+	var gr := griglia(maxi(n + segn, 6 if grande else 7), cw, ch)
 	var x0 := cx + 0.0
 	var th: float = gr.rig * gr.ch + (gr.rig - 1) * 6
 	for k in n:
 		var u: int = g.tab[k][0]
 		var rr := Rect2(x0 + (k % int(gr.col)) * (gr.cw + 6), cy + (ch - th) / 2 + floorf(k / float(gr.col)) * (gr.ch + 6), gr.cw, gr.ch)
 		nodo_carta(UI.carta(int(g.tab[k][1])), rr, int(g.tab[k][1]), {"beni": g.beni.get(str(u), []), "danno": g.danni.has(u) or g.danni.has(float(u)), "nuova": not visti.has(u) and not visti.is_empty()})
+	for k in range(n, n + segn):
+		var rr := Rect2(x0 + (k % int(gr.col)) * (gr.cw + 6), cy + (ch - th) / 2 + floorf(k / float(gr.col)) * (gr.ch + 6), gr.cw, gr.ch)
+		nodo_carta(UI.img("robot/sei%d.webp" % int(g.rob.val)), rr, -1, {"tx": "[b]Sviluppo da 6 del robot[/b]\nVale %d PV e conta come una carta." % int(g.rob.val)})
 	if g.sotto > 0:
 		etichetta("%d sotto" % g.sotto, Rect2(r.end.x - 110, r.end.y - 28, 100, 24), 18, UI.GRIGIO, null, HORIZONTAL_ALIGNMENT_RIGHT)
 

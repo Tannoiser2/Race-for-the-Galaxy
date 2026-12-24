@@ -292,6 +292,13 @@ func nuova(cfg: Dictionary, giocatori: Array) -> void:
 	cfg.obiettivi = cfg.get("obiettivi", false) and lv in [1, 2, 3]
 	cfg.conquiste = cfg.get("conquiste", false) and lv in [2, 3]
 	cfg.invasione = cfg.get("invasione", false) and lv == 5
+	cfg.robot = cfg.get("robot", false) and n == 2 and lv <= 3
+	if cfg.robot:
+		# solitario: regole da due esperti, senza obiettivi né conquiste
+		cfg.due = true
+		cfg.obiettivi = false
+		cfg.conquiste = false
+		cfg.promo = false
 	cfg.due = cfg.get("due", false) and n == 2
 	# le espansioni 1-3 si sommano, Alien Artifacts e Xeno Invasion si usano col solo gioco base
 	var catena := [0]
@@ -319,6 +326,9 @@ func nuova(cfg: Dictionary, giocatori: Array) -> void:
 		S.g.append({"nome": d.nome, "uid": d.get("uid", ""), "ia": d.get("ia", false), "liv": d.get("liv", 2), "col": d.get("col", S.g.size()), "mano": [], "tab": [], "merci": {}, "pv": 0, "pre": 0, "pre_fase": 0,
 			"sotto": [], "az": [], "extra": "", "extra_su": "", "speciale": false, "inizio": [], "usati": {}, "coda": [], "pend": null, "nd": base_nd, "danni": [], "premi": 0, "contrib": 0, "oort": "NOVELTY",
 			"ob": [], "g3": 0, "prod": [], "posati": [], "mt": 0, "mtx": 0, "sc": 0, "bonus": 0, "colonizzato": 0, "pescate": 0, "stat": []})
+	if cfg.robot:
+		S.g[1].ia = true
+		S.g[1].rob = {}
 	S.pv = 12 * n + (5 if lv == 3 else 0)
 	S.pv0 = S.pv
 	mescola(partenze)
@@ -365,6 +375,15 @@ func nuova(cfg: Dictionary, giocatori: Array) -> void:
 			S.t.append(x)
 			us.append(S.t.size() - 1)
 		S.g[i].partenze = us
+		if S.g[i].has("rob"):
+			# il robot non sceglie: gli tocca un mondo a caso
+			mescola(us)
+			if cfg.get("mondo_robot", "") != "":
+				S.t[us[0]] = IX[cfg.mondo_robot]
+			if us.size() > 1:
+				S.g[i].scartata = us[1]
+				S.g[i].partenze = [us[0]]
+			continue
 		pesca(i, 6)
 		S.g[i].coda.append(["avvio"])
 	S.agenda = [["avvio_fine"]]
@@ -408,13 +427,16 @@ func a_avvio_fine() -> void:
 			g.erase("scartata")
 		g.num = NUMERO.get(S.t[u], 50)
 		g.erase("partenze")
-		if ha(u, "WINDFALL"):
+		if ha(u, "WINDFALL") and not g.has("rob"):
 			metti_bene(i, u)
 		if g.num < mn:
 			mn = g.num
 			S.primo = i
 		scrivi("%s parte da %s" % [g.nome, nome(u)], i, u)
 	mescola(S.mazzo)
+	for i in S.g.size():
+		if S.g[i].has("rob"):
+			Robot.prepara(self, i, int(S.cfg.get("diff", 2)))
 	S.agenda.append(["inizio_round"])
 
 # ---------------------------------------------------------------- macchina delle decisioni
@@ -486,7 +508,8 @@ func davanti(i: int, passi: Array) -> void:
 	S.g[i].coda = passi + S.g[i].coda
 func a_tutti(passi: Array) -> void:
 	for g in S.g:
-		g.coda.append_array(passi.duplicate(true))
+		if not g.has("rob"):
+			g.coda.append_array(passi.duplicate(true))
 
 # ---------------------------------------------------------------- round
 func a_inizio_round() -> void:
@@ -503,6 +526,8 @@ func a_inizio_round() -> void:
 			dai_pv(i, 1)
 			if S.capo.sopra > 0:
 				pesca(i, 1)
+				if S.g[i].has("rob"):
+					Robot.credito(S.g[i], 1)
 				S.capo.sopra = 0
 				scrivi("Il capo del prestigio %s riceve 1 PV e pesca 1 carta" % S.g[i].nome, i)
 			else:
@@ -518,8 +543,20 @@ func a_inizio_round() -> void:
 		g.extra_su = ""
 		g.posati = []
 	var ultimi := []
+	if S.cfg.get("robot", false):
+		S.g[1].rob.dadi = []
 	for i in ordine():
-		if attive(i).any(func(u): return ha(u, "SELECT_LAST")) and S.g.size() > 1:
+		var ultimo: bool = attive(i).any(func(u): return ha(u, "SELECT_LAST"))
+		if S.cfg.get("robot", false):
+			if S.g[i].has("rob"):
+				S.g[i].rob.caso = []
+				S.agenda.append(["rob_dadi", i])
+				continue
+			if ultimo:
+				# chi sceglie per ultimo vede prima i dadi del robot
+				Robot.tira(self, 1)
+				ultimo = false
+		if ultimo and S.g.size() > 1:
 			ultimi.append(i)
 		else:
 			S.g[i].coda.append(["azione"])
@@ -530,6 +567,12 @@ func a_azione_ultimi(chi: Array) -> void:
 	S.vedono = chi
 	for i in chi:
 		S.g[i].coda.append(["azione"])
+func a_rob_dadi(i: int) -> void:
+	Robot.scegli(self, i)
+func a_rob_fase(f: String, k: int) -> void:
+	for i in S.g.size():
+		if S.g[i].has("rob"):
+			Robot.fase(self, i, f, k)
 func p_azione(i: int) -> void:
 	var g: Dictionary = S.g[i]
 	var o := []
@@ -669,7 +712,7 @@ func a_fase(f: String, k: int) -> void:
 	S.fase = f
 	for i in S.g.size():
 		var g: Dictionary = S.g[i]
-		g.inizio = attive(i).duplicate()
+		g.inizio = attive(i).duplicate() if not g.has("rob") else []
 		g.usati = {}
 		g.pre_fase = 0
 		g.prod = []
@@ -693,21 +736,25 @@ func a_fase(f: String, k: int) -> void:
 		"II":
 			a_tutti([["svil_inizio"], ["svil_scegli"]])
 			S.agenda.push_front(["svil_rivela"])
-			S.agenda.insert(1, ["fine_fase"])
+			S.agenda.insert(1, ["rob_fase", f, k])
+			S.agenda.insert(2, ["fine_fase"])
 			return
 		"III":
 			a_tutti([["col_inizio"], ["col_scegli"]])
 			S.agenda.push_front(["col_rivela"])
 			S.agenda.insert(1, ["tk_avvia"])
-			S.agenda.insert(2, ["fine_fase"])
+			S.agenda.insert(2, ["rob_fase", f, k])
+			S.agenda.insert(3, ["fine_fase"])
 			return
 		"IV": a_tutti([["cons_oort"], ["cons_vendi"], ["cons_auto"], ["cons_giro"]])
 		"V":
 			a_tutti([["cons_oort"], ["prod_contributo"], ["prod_auto"], ["prod_bonus"], ["prod_ripara"], ["prod_scarti"], ["prod_pesca"]])
 			S.agenda.push_front(["prod_fine"])
-			S.agenda.insert(1, ["fine_fase"])
+			S.agenda.insert(1, ["rob_fase", f, k])
+			S.agenda.insert(2, ["fine_fase"])
 			return
 	S.agenda.push_front(["fine_fase"])
+	S.agenda.push_front(["rob_fase", f, k])
 func a_fine_fase() -> void:
 	for g in S.g:
 		g.pre_fase = maxi(0, g.pre - int(g.get("capre", g.pre)))
@@ -2109,7 +2156,8 @@ func a_fine_round() -> void:
 	S.fase = "fine"
 	for i in S.g.size():
 		S.g[i].scartato_fine = 0
-		S.g[i].coda.append(["limite"])
+		if not S.g[i].has("rob"):
+			S.g[i].coda.append(["limite"])
 	S.agenda.append(["fine_round2"])
 func limite(i: int) -> int:
 	return 12 if attive(i).any(func(u): return ha(u, "DISCARD_TO_12")) else 10
@@ -2123,7 +2171,7 @@ func r_limite(i: int, _d: Dictionary, sc: Array) -> void:
 	scarta(i, ids(sc))
 func a_fine_round2() -> void:
 	for i in S.g.size():
-		if attive(i).any(func(u): return ha(u, "TAKE_DISCARDS")):
+		if not S.g[i].has("rob") and attive(i).any(func(u): return ha(u, "TAKE_DISCARDS")):
 			for j in S.g.size():
 				if j != i:
 					for u in S.g[j].get("scarti_fine", []):
@@ -2275,9 +2323,10 @@ func a_controllo_fine() -> void:
 	var perche := ""
 	for i in S.g.size():
 		var g: Dictionary = S.g[i]
-		var q := 14 if attive(i).any(func(u): return ha(u, "GAME_END_14")) else 12
-		if g.tab.size() >= q:
-			perche = "%s ha %d carte nel tableau" % [g.nome, g.tab.size()]
+		var q := 14 if not g.has("rob") and attive(i).any(func(u): return ha(u, "GAME_END_14")) else 12
+		var nc: int = g.tab.size() + (int(g.rob.posti) if g.has("rob") else 0)
+		if nc >= q:
+			perche = "%s ha %d carte nel tableau" % [g.nome, nc]
 		if livello() == 3 and g.pre >= 15:
 			perche = "%s ha %d prestigio" % [g.nome, g.pre]
 		g.stat.append(punti(i).tot)
@@ -2364,6 +2413,8 @@ func vale(i: int, y: int, z: Dictionary, w: Array) -> bool:
 	return false
 func punti(i: int) -> Dictionary:
 	var g: Dictionary = S.g[i]
+	if g.has("rob") and g.rob.has("cr"):
+		return Robot.punti(self, i)
 	if attive(i).any(func(u): return c(u).g == "ANY"):
 		var ora: String = g.oort
 		var best := {}

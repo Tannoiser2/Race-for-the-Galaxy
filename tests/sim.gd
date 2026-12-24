@@ -8,6 +8,9 @@ func _init() -> void:
 	if a.size() > 0:
 		q = int(a[0])
 	var tipi := [["base", {}], ["base", {"due": true, "promo": true}], ["gs", {"obiettivi": true}], ["rvi", {"obiettivi": true, "conquiste": true}], ["bow", {"obiettivi": true, "conquiste": true}], ["bow", {"due": true, "conquiste": true}], ["aa", {}], ["xi", {}], ["xi", {"invasione": true}], ["xi", {"invasione": true, "due": true}]]
+	for w in Robot.NUMERI:
+		var e: String = ["base", "gs", "rvi", "bow"][0 if Robot.NUMERI[w] < 5 else (1 if Robot.NUMERI[w] < 9 else (2 if Robot.NUMERI[w] < 12 else 3))]
+		tipi.append([e, {"robot": true, "due": true, "mondo_robot": w, "diff": 1 + Robot.NUMERI[w] % 3}])
 	var err := 0
 	for t in tipi:
 		var tr := 0
@@ -62,7 +65,7 @@ func _init() -> void:
 					print("JSON diverso ", t)
 					err += 1
 			tr += m.S.round
-			pt += m.S.classifica[0].tot if m.S.has("classifica") else 0
+			pt += (m.punti(1).tot if cfg.get("robot", false) else m.S.classifica[0].tot) if m.S.has("classifica") else 0
 		print("%s %s: round medi %.1f, vincitore %.1f PV, decisioni %s" % [t[0], t[1], float(tr) / q, float(pt) / q, cop.size()])
 		if a.size() > 1:
 			print(cop)

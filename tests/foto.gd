@@ -45,6 +45,30 @@ func _giro() -> void:
 	root.add_child(main)
 	await scatta("01_menu")
 	main.scelte.esp = esp
+	if OS.get_cmdline_user_args().has("solo"):
+		main.scelte.nome = "Stefano"
+		main._prepara("solo")
+		await scatta("s1_prepara")
+		main._comincia()
+		main.set_process(false)
+		await scatta("s2_partenza")
+		fino("azione", 4)
+		await scatta("s3_azione")
+		fino("posa", 5)
+		await scatta("s4_posa")
+		main._regole(13)
+		await scatta("s5_regole")
+		main._chiudi_finestra()
+		fino("niente", 99)
+		await scatta("s6_fine")
+		main._chiudi_e_resta()
+		await scatta("s7_tavolo")
+		main._replay()
+		for i in 60:
+			await process_frame
+		await scatta("s8_replay")
+		quit()
+		return
 	main._prepara("ia")
 	await scatta("02_prepara")
 	main.scelte.ia = int(OS.get_cmdline_user_args()[3]) if OS.get_cmdline_user_args().size() > 3 else 3
