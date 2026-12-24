@@ -1,0 +1,60 @@
+# Ordine delle immagini nei mazzi del modulo TTS (nomi originali)
+[Base Game - Developments]
+Galactic Federation;Galactic Renaissance;Galactic Survey: SETI;Trade League;Galactic Imperium;Pan-Galactic League;New Economy;New Galactic Order;Alien Tech Institute;Free Trade Association
+Merchant Guild;Mining League;Consumer Markets;New Military Tactics;Diversified Economy;Terraforming Robots;Replicant Robots;Drop Ships;Colony Ship;Mining Conglomerate
+Contact Specialist;Mining Robots;Deficit Spending;Export Duties;Public Works;Research Labs;Genetics Lab;Space Marines;Expedition Force;Interstellar Bank
+Investment Credits
+[Worlds - Base Game]
+Secluded World;Terraformed World;Deserted Alien Colony;Pirate World;Rebel Fuel Cache;Black Market Trading World;Rebel Miners;New Vinland;Pre-Sentient Race
+New Earth;Malevolent Lifeforms;Former Penal Colony;Lost Species Ark World;Deserted Alien Outpost;Deserted Alien Library;Asteroid Belt;Artist Colony;Spice World;Mining World
+Lost Alien Warship;Rebel Homeworld;Runaway Robots;Rebel Outpost;Alien Robot Sentry;Aquatic Uplift Race;Comet Zone;Blaster Gem Mines;Radioactive World;Distant World
+Gem World;Space Port;Rebel Underground;Avian Uplift Race;Rebel Warrior Race;Tourist World;Pilgrimage World;Alien Robotic Factory;Reptilian Uplift Race;The Last of the Uplift Gnarssh
+Alien Rosetta Stone World;Alien Robot Scout Ship;New Survivalists;Expanding Colony;Refugee World;Star Nomad Lair;Plague World;Bio-Hazard Mining World;Outlaw World;Galactic Resort
+Galactic Engineers;Empath World;Rebel Base;Imperium Armaments World;Prosperous World;Lost Alien Battle Fleet;Merchant World;Galactic Trendsetters;Destroyed World;Gambling World
+[Base Game - Start Worlds]
+Old Earth;Epsilon Eridani;Alpha Centauri;New Sparta;Earth's Lost Colony
+[The Gathering Storm - Developments]
+Improved Logistics;Terraforming Guild;Imperium Lords;Galactic Genome Project;Space Mercenaries;Contact Specialist
+[The Gathering Storm - Worlds]
+Rebel Colony;Clandestine Uplift Lab;Galactic Bazaar;Hive World;Rebel Sympathizers;Smuggling Lair;Alien Toy Shop;Deserted Alien World;Galactic Studios;Volcanic World
+[The Gathering Storm - Start Worlds]
+Separatist Colony;Ancient Race;Damaged Alien Factory;Doomed World
+[PROMO - Start Worlds]
+Gateway Station;Abandoned Mine Squatters;Terraforming Colonists;Galactic Trade Emissaries;Industrial Robots;Star Nomad Raiders
+[Rebel vs Imperium - Worlds]
+Trading Outpost;Primitive Rebel World;Universal Symbionts;Rebel Convict Mines;Rebel Stronghold;Gem Smugglers;Devolved Uplift Race;Dying Colony;Alien Uplift Center
+Alien Data Repository;Imperium Blaster Gem Consortium;Gene Designers;Alien Monolith;Insect Uplift Race;Smuggling World;Interstellar Prospectors;Blaster Runners;Hidden Fortress
+Abandoned Alien Uplift Camp;Gambling World#2
+[Rebel vs Imperium - Developments]
+Rebel Pact;Imperium Troops;Galactic Advertisers;R&D Crash Program;Galactic Salon;Mercenary Fleet;Imperium Cloaking Technology
+Research Labs;Galactic Bankers;Prospecting Guild;Pan-Galactic Research;Galactic Exchange;Rebel Alliance;Imperium Seat;Uplift Code
+[Rebel vs Imperium - Start Worlds]
+Rebel Cantina;Galactic Developers;Imperium Warlord
+[The Brink of War - Worlds]
+Mining Mole Uplift Race;Rebel Fuel Refinery;Universal Exports;Alien Tourist Attraction;Alien Departure Point;Uplift Gene Breeders;Information Hub;Rebel Council;Ravaged Uplift World
+Alien Guardian;Federation Capital;Lifeforms, Inc;Psi-Crystal World;Alien Oort Cloud Refinery;Black Hole Miners;Pan-Galactic Security Council;Imperium Capital;Alien Burial Site
+Imperium Fuel Depot;Retrofit & Salvage, Inc;Alien Booby Trap;Uplift Revolt World
+[The Brink of War - Developments]
+Terraforming Engineers;Galactic Power Brokers;Imperium Invasion Fleet;Rebel Troops;Pan-Galactic Mediator
+Rebel Sneak Attack;Interstellar Casus Belli;Galactic Markets;Golden Age of Terraforming;Imperium Planet Buster;Alien Cornucopia;Pan-Galactic Hologrid;Universal Peace Institute;Pan-Galactic Affluence
+Galactic Federation
+[The Brink of War - Start Worlds]
+Galactic Scavengers;Uplift Mercenary Force;Alien Research Team;Rebel Freedom Fighters
+[Alien Artifacts - Worlds]
+Tranship Point;Designer Species, Ultd.;Imperium Fifth Column;Alien Uplift Chamber;Jumpdrive Fuel Refinery;Mercenary Guild;Deep Space Symbionts, Ltd.;Alien Fuel Refinery;Alien Sentinels
+Rebel Resistance;Interstellar Trade Port;Rebel Gem Smugglers;Arboreal Uplift Race;Rebel Uplift World;Galactic News Hub;Galactic Survey Headquarters;Ore-Rich World;Imperium Blaster Gem Depot
+Amphibian Uplift Race;Terraforming Colony;Self-Repairing Alien Artillery
+[Alien Artifacts - Developments]
+Alien Researchers;Uplift Alliance;Terraforming Unlimited;Galactic Expansionists;Imperium War Faction;Wormhole Prospectors
+Terraforming Project;Galactic Investors;Imperium Supply Convoy;Imperium Stealth Tactics;Scientific Cruisers;Alien Research Ship;Alien Survey Technology
+[Alien Artifacts - Start Worlds]
+Uplift Researchers;Alien Artifact Hunters;Frontier Capital;Sentient Robots;Rebel Mutineers
+[Xeno Invasion - Worlds]
+Xeno-Occupied Rebel World;Rebel Black Market Gangs;Alien Weapon Cache;Terraforming Uplift Project;Anti-Xeno Embassy;Adaptable Uplift Race;Alien Archives;Alien Defense Center;Anti-Xeno Alien Bunker
+Xeno-Held Imperium Mine;Anti-Xeno Refugees;Corrosive Uplift World;Galactic Clearing House;Imperium Munitions, Inc.;Novelty Peddlers;Pan-Galactic Disease Center;Rebel Bunker;Rebel Resistance#2
+Uplift Coalition;Uplift Descendants;Xeno Colony;Xeno Forward Command;Xeno Hostage Planet;Xeno Warrior Colony;Xeno-Infested Alien Outpost;Xeno-Infested Uplift World
+[Xeno Invasion - Developments]
+Anti-Xeno Assault Troops;Imperium Arms Factory;Anti-Xeno Militia;Uplift Terraforming;Galactic Home Front;Alien Weapon Plans;Construction Corps;Terraforming Defenders;Uplift Bio-Engineers;Alien Historians
+Imperium War Profiteers;Anti-Xeno Rebel Force;Anti-Xeno League
+[Xeno Invasion - Start Worlds]
+Alien First Contact Team;Starry Rift Pioneers;Rebel Cadre;Terraforming Surveyors;Anti-Xeno Defense Post

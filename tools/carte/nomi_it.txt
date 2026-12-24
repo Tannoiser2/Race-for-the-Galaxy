@@ -1,0 +1,278 @@
+Gateway Station|Stazione Portale
+Abandoned Mine Squatters|Occupanti della Miniera Abbandonata
+Terraforming Colonists|Coloni della Terraformazione
+Galactic Trade Emissaries|Emissari del Commercio Galattico
+Industrial Robots|Robot Industriali
+Star Nomad Raiders|Predoni Nomadi delle Stelle
+Old Earth|Vecchia Terra
+Epsilon Eridani|Epsilon Eridani
+Alpha Centauri|Alfa Centauri
+New Sparta|Nuova Sparta
+Earth's Lost Colony|Colonia Perduta della Terra
+Rebel Fuel Cache|Deposito Ribelle di Carburante
+Public Works|Lavori Pubblici
+Gem World|Mondo delle Gemme
+Colony Ship|Nave Coloniale
+Comet Zone|Zona delle Comete
+Expedition Force|Forza di Spedizione
+Mining Robots|Robot Minatori
+Rebel Miners|Minatori Ribelli
+Export Duties|Dazi d'Esportazione
+Former Penal Colony|Ex Colonia Penale
+Malevolent Lifeforms|Forme di Vita Malevole
+New Military Tactics|Nuove Tattiche Militari
+Space Marines|Marine Spaziali
+Contact Specialist|Specialista dei Contatti
+Avian Uplift Race|Razza Elevata Aviaria
+Spice World|Mondo delle Spezie
+Lost Species Ark World|Arca delle Specie Perdute
+New Vinland|Nuova Vinland
+Artist Colony|Colonia di Artisti
+Alien Robotic Factory|Fabbrica Robotica Aliena
+Plague World|Mondo della Peste
+Distant World|Mondo Lontano
+Rebel Outpost|Avamposto Ribelle
+Rebel Warrior Race|Razza Guerriera Ribelle
+Rebel Underground|Resistenza Clandestina Ribelle
+New Survivalists|Nuovi Sopravvissuti
+Outlaw World|Mondo dei Fuorilegge
+Lost Alien Battle Fleet|Flotta Aliena da Battaglia Perduta
+Diversified Economy|Economia Diversificata
+Consumer Markets|Mercati di Consumo
+Mining Conglomerate|Conglomerato Minerario
+Research Labs|Laboratori di Ricerca
+Deficit Spending|Spesa in Deficit
+Investment Credits|Crediti d'Investimento
+Pan-Galactic League|Lega Pangalattica
+Mining League|Lega Mineraria
+Free Trade Association|Associazione del Libero Scambio
+Alien Tech Institute|Istituto di Tecnologia Aliena
+Galactic Survey: SETI|Esplorazione Galattica: SETI
+Galactic Federation|Federazione Galattica
+Refugee World|Mondo dei Profughi
+Empath World|Mondo Empatico
+Galactic Resort|Villaggio Turistico Galattico
+Pre-Sentient Race|Razza Presenziente
+Deserted Alien Outpost|Avamposto Alieno Deserto
+Deserted Alien Colony|Colonia Aliena Deserta
+Galactic Engineers|Ingegneri Galattici
+Black Market Trading World|Mondo del Mercato Nero
+Merchant World|Mondo Mercantile
+Tourist World|Mondo Turistico
+Galactic Trendsetters|Creatori di Tendenze Galattiche
+Alien Rosetta Stone World|Mondo della Stele di Rosetta Aliena
+Star Nomad Lair|Covo dei Nomadi delle Stelle
+The Last of the Uplift Gnarssh|L'Ultimo degli Elevati Gnarssh
+Alien Robot Sentry|Sentinella Robotica Aliena
+Pirate World|Mondo dei Pirati
+Reptilian Uplift Race|Razza Elevata Rettiliana
+Lost Alien Warship|Nave da Guerra Aliena Perduta
+Alien Robot Scout Ship|Ricognitore Robotico Alieno
+Runaway Robots|Robot in Fuga
+Interstellar Bank|Banca Interstellare
+Terraforming Robots|Robot della Terraformazione
+Drop Ships|Navi da Sbarco
+New Galactic Order|Nuovo Ordine Galattico
+Asteroid Belt|Cintura di Asteroidi
+Merchant Guild|Gilda dei Mercanti
+Secluded World|Mondo Isolato
+Imperium Armaments World|Mondo degli Armamenti Imperiali
+Terraformed World|Mondo Terraformato
+Replicant Robots|Robot Replicanti
+Pilgrimage World|Mondo del Pellegrinaggio
+Rebel Homeworld|Patria dei Ribelli
+New Economy|Nuova Economia
+Radioactive World|Mondo Radioattivo
+Aquatic Uplift Race|Razza Elevata Acquatica
+Genetics Lab|Laboratorio Genetico
+Bio-Hazard Mining World|Miniera a Rischio Biologico
+Deserted Alien Library|Biblioteca Aliena Deserta
+Destroyed World|Mondo Distrutto
+Galactic Renaissance|Rinascimento Galattico
+Blaster Gem Mines|Miniere di Gemme Blaster
+Gambling World|Mondo d'Azzardo
+Expanding Colony|Colonia in Espansione
+Space Port|Spazioporto
+Prosperous World|Mondo Prospero
+New Earth|Nuova Terra
+Rebel Base|Base Ribelle
+Galactic Imperium|Impero Galattico
+Trade League|Lega Commerciale
+Mining World|Mondo Minerario
+Separatist Colony|Colonia Separatista
+Ancient Race|Razza Antica
+Damaged Alien Factory|Fabbrica Aliena Danneggiata
+Doomed World|Mondo Condannato
+Terraforming Guild|Gilda della Terraformazione
+Galactic Genome Project|Progetto Genoma Galattico
+Space Mercenaries|Mercenari Spaziali
+Improved Logistics|Logistica Migliorata
+Deserted Alien World|Mondo Alieno Deserto
+Rebel Colony|Colonia Ribelle
+Clandestine Uplift Lab|Laboratorio d'Elevazione Clandestino
+Imperium Lords|Signori dell'Impero
+Smuggling Lair|Covo di Contrabbandieri
+Volcanic World|Mondo Vulcanico
+Rebel Sympathizers|Simpatizzanti Ribelli
+Galactic Bazaar|Bazar Galattico
+Galactic Studios|Studi Galattici
+Alien Toy Shop|Negozio di Giocattoli Alieni
+Hive World|Mondo Alveare
+Rebel Cantina|Cantina Ribelle
+Galactic Developers|Sviluppatori Galattici
+Imperium Warlord|Signore della Guerra Imperiale
+Rebel Stronghold|Roccaforte Ribelle
+Alien Data Repository|Archivio Dati Alieno
+Alien Monolith|Monolito Alieno
+Imperium Blaster Gem Consortium|Consorzio Imperiale delle Gemme Blaster
+Gene Designers|Progettisti di Geni
+Imperium Seat|Seggio dell'Impero
+Rebel Alliance|Alleanza Ribelle
+Uplift Code|Codice dell'Elevazione
+Galactic Exchange|Borsa Galattica
+Galactic Bankers|Banchieri Galattici
+Prospecting Guild|Gilda dei Cercatori
+Pan-Galactic Research|Ricerca Pangalattica
+Rebel Pact|Patto Ribelle
+Imperium Cloaking Technology|Occultamento Imperiale
+Imperium Troops|Truppe Imperiali
+R&D Crash Program|Programma Intensivo di Ricerca
+Mercenary Fleet|Flotta Mercenaria
+Galactic Advertisers|Pubblicitari Galattici
+Galactic Salon|Salotto Galattico
+Primitive Rebel World|Mondo Ribelle Primitivo
+Devolved Uplift Race|Razza Elevata Regredita
+Smuggling World|Mondo del Contrabbando
+Dying Colony|Colonia Morente
+Insect Uplift Race|Razza Elevata Insettoide
+Abandoned Alien Uplift Camp|Campo Alieno d'Elevazione Abbandonato
+Blaster Runners|Trafficanti di Blaster
+Trading Outpost|Avamposto Commerciale
+Alien Uplift Center|Centro Alieno d'Elevazione
+Universal Symbionts|Simbionti Universali
+Interstellar Prospectors|Cercatori Interstellari
+Rebel Convict Mines|Miniere dei Forzati Ribelli
+Gem Smugglers|Contrabbandieri di Gemme
+Hidden Fortress|Fortezza Nascosta
+Galactic Scavengers|Recuperanti Galattici
+Uplift Mercenary Force|Mercenari dell'Elevazione
+Alien Research Team|Squadra di Ricerca Aliena
+Rebel Freedom Fighters|Combattenti Ribelli per la Libertà
+Imperium Capital|Capitale dell'Impero
+Alien Oort Cloud Refinery|Raffineria Aliena della Nube di Oort
+Golden Age of Terraforming|Età dell'Oro della Terraformazione
+Universal Peace Institute|Istituto per la Pace Universale
+Interstellar Casus Belli|Casus Belli Interstellare
+Imperium Fuel Depot|Deposito Imperiale di Carburante
+Imperium Invasion Fleet|Flotta d'Invasione Imperiale
+Uplift Gene Breeders|Allevatori di Geni dell'Elevazione
+Pan-Galactic Security Council|Consiglio di Sicurezza Pangalattico
+Imperium Planet Buster|Distruggipianeti Imperiale
+Federation Capital|Capitale della Federazione
+Mining Mole Uplift Race|Razza Elevata Talpa Mineraria
+Pan-Galactic Mediator|Mediatore Pangalattico
+Alien Departure Point|Punto di Partenza degli Alieni
+Rebel Troops|Truppe Ribelli
+Retrofit & Salvage, Inc|Recuperi & Rottami S.p.A.
+Uplift Revolt World|Mondo della Rivolta Elevata
+Terraforming Engineers|Ingegneri della Terraformazione
+Alien Tourist Attraction|Attrazione Turistica Aliena
+Lifeforms, Inc|Forme di Vita S.p.A.
+Rebel Council|Consiglio Ribelle
+Galactic Markets|Mercati Galattici
+Alien Booby Trap|Trappola Aliena
+Rebel Sneak Attack|Attacco Ribelle a Sorpresa
+Pan-Galactic Hologrid|Ologriglia Pangalattica
+Alien Burial Site|Sepolcro Alieno
+Pan-Galactic Affluence|Opulenza Pangalattica
+Rebel Fuel Refinery|Raffineria Ribelle di Carburante
+Psi-Crystal World|Mondo dei Cristalli Psi
+Ravaged Uplift World|Mondo Elevato Devastato
+Galactic Power Brokers|Mediatori di Potere Galattici
+Alien Cornucopia|Cornucopia Aliena
+Information Hub|Centro d'Informazioni
+Alien Guardian|Guardiano Alieno
+Universal Exports|Esportazioni Universali
+Black Hole Miners|Minatori del Buco Nero
+Sentient Robots|Robot Senzienti
+Alien Artifact Hunters|Cacciatori di Artefatti Alieni
+Rebel Mutineers|Ammutinati Ribelli
+Uplift Researchers|Ricercatori dell'Elevazione
+Frontier Capital|Capitale di Frontiera
+Deep Space Symbionts, Ltd.|Simbionti dello Spazio Profondo S.r.l.
+Amphibian Uplift Race|Razza Elevata Anfibia
+Arboreal Uplift Race|Razza Elevata Arboricola
+Designer Species, Ultd.|Specie su Misura S.r.l.
+Tranship Point|Punto di Trasbordo
+Rebel Gem Smugglers|Contrabbandieri Ribelli di Gemme
+Imperium Blaster Gem Depot|Deposito Imperiale di Gemme Blaster
+Ore-Rich World|Mondo Ricco di Minerali
+Jumpdrive Fuel Refinery|Raffineria di Carburante per Balzi
+Self-Repairing Alien Artillery|Artiglieria Aliena Autoriparante
+Alien Fuel Refinery|Raffineria Aliena di Carburante
+Alien Uplift Chamber|Camera Aliena d'Elevazione
+Alien Sentinels|Sentinelle Aliene
+Galactic Survey Headquarters|Quartier Generale d'Esplorazione
+Interstellar Trade Port|Porto Commerciale Interstellare
+Galactic News Hub|Centro Notizie Galattico
+Mercenary Guild|Gilda dei Mercenari
+Terraforming Colony|Colonia della Terraformazione
+Rebel Uplift World|Mondo Elevato Ribelle
+Imperium Fifth Column|Quinta Colonna Imperiale
+Imperium Stealth Tactics|Tattiche Furtive Imperiali
+Alien Survey Technology|Tecnologia Aliena d'Esplorazione
+Alien Research Ship|Nave di Ricerca Aliena
+Imperium Supply Convoy|Convoglio Imperiale di Rifornimenti
+Terraforming Project|Progetto di Terraformazione
+Alien Researchers|Ricercatori Alieni
+Terraforming Unlimited|Terraformazione Illimitata
+Uplift Alliance|Alleanza dell'Elevazione
+Imperium War Faction|Fazione Bellica Imperiale
+Galactic Expansionists|Espansionisti Galattici
+Wormhole Prospectors|Cercatori di Cunicoli Spaziali
+Galactic Investors|Investitori Galattici
+Rebel Resistance|Resistenza Ribelle
+Scientific Cruisers|Incrociatori Scientifici
+Alien First Contact Team|Squadra Primo Contatto Alieno
+Starry Rift Pioneers|Pionieri della Faglia Stellare
+Rebel Cadre|Quadri Ribelli
+Terraforming Surveyors|Rilevatori della Terraformazione
+Anti-Xeno Defense Post|Presidio Difensivo Anti-Xeno
+Uplift Descendants|Discendenti dell'Elevazione
+Anti-Xeno Embassy|Ambasciata Anti-Xeno
+Novelty Peddlers|Venditori di Novità
+Galactic Clearing House|Stanza di Compensazione Galattica
+Rebel Black Market Gangs|Bande Ribelli del Mercato Nero
+Xeno Hostage Planet|Pianeta Ostaggio degli Xeno
+Terraforming Uplift Project|Progetto Terraformazione ed Elevazione
+Corrosive Uplift World|Mondo Elevato Corrosivo
+Imperium Munitions, Inc.|Munizioni Imperiali S.p.A.
+Rebel Bunker|Bunker Ribelle
+Xeno-Held Imperium Mine|Miniera Imperiale in Mano agli Xeno
+Anti-Xeno Refugees|Profughi Anti-Xeno
+Pan-Galactic Disease Center|Centro Pangalattico delle Malattie
+Adaptable Uplift Race|Razza Elevata Adattabile
+Xeno-Infested Uplift World|Mondo Elevato Infestato dagli Xeno
+Xeno Colony|Colonia Xeno
+Uplift Coalition|Coalizione dell'Elevazione
+Anti-Xeno Alien Bunker|Bunker Alieno Anti-Xeno
+Alien Archives|Archivi Alieni
+Alien Weapon Cache|Deposito di Armi Aliene
+Xeno-Infested Alien Outpost|Avamposto Alieno Infestato dagli Xeno
+Alien Defense Center|Centro di Difesa Alieno
+Xeno Warrior Colony|Colonia Guerriera Xeno
+Xeno-Occupied Rebel World|Mondo Ribelle Occupato dagli Xeno
+Xeno Forward Command|Comando Avanzato Xeno
+Anti-Xeno Militia|Milizia Anti-Xeno
+Alien Weapon Plans|Progetti di Armi Aliene
+Uplift Terraforming|Terraformazione dell'Elevazione
+Anti-Xeno Assault Troops|Truppe d'Assalto Anti-Xeno
+Imperium Arms Factory|Fabbrica d'Armi Imperiale
+Construction Corps|Corpo del Genio
+Galactic Home Front|Fronte Interno Galattico
+Uplift Bio-Engineers|Bioingegneri dell'Elevazione
+Imperium War Profiteers|Profittatori di Guerra Imperiali
+Terraforming Defenders|Difensori della Terraformazione
+Anti-Xeno Rebel Force|Forza Ribelle Anti-Xeno
+Alien Historians|Storici degli Alieni
+Anti-Xeno League|Lega Anti-Xeno
