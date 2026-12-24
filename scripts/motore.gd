@@ -107,12 +107,18 @@ static func intero(x: Variant) -> Variant:
 		return x
 	return x
 
+var memo := {}                    # conti già fatti dalla IA per il tableau attuale di ogni giocatore
 func copia() -> Motore:
+	## per le simulazioni: senza diario e senza replay
 	var m := Motore.new()
 	var l: Array = S.log
+	var st: Array = S.storia
 	S.log = []
+	S.storia = []
 	m.S = S.duplicate(true)
 	S.log = l
+	S.storia = st
+	m.memo = memo.duplicate()
 	return m
 
 # ---------------------------------------------------------------- lettura

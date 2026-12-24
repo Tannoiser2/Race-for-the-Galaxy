@@ -30,7 +30,7 @@ Versione digitale in italiano del gioco di carte di Tom Lehmann (Rio Grande Game
 | `scripts/tavolo.gd`, `main.gd`, `ui.gd`, `replay.gd` | interfaccia |
 | `web/` | pagina del gioco, telefono, collegamento a Firebase (`racegalaxy/`) |
 | `tools/carte/` | dati delle carte e traduzione sulle immagini |
-| `tests/` | partite simulate, sfide fra IA, fotografie dell'interfaccia |
+| `tests/` | partite simulate, sfide fra IA (`duello.gd`), fotografie dell'interfaccia |
 
 Costruire: `tools/costruisci_web.sh godot` (risultato in `build/web`). Con `?rete=locale` nell'indirizzo la stanza vive fra le schede dello stesso browser, senza Firebase: serve per le prove.
 Controllare i caratteri: `python3 tools/controlla_glifi.py`.

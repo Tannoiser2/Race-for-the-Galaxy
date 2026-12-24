@@ -12,13 +12,17 @@ func _init() -> void:
 		else:
 			cfg[x] = true
 	var vinte := {}
+	var fino := Time.get_ticks_msec() + int(OS.get_environment("DURATA")) * 1000 if OS.get_environment("DURATA") != "" else 1 << 50
 	var pt := {}
 	var az := {}
 	var rd := 0
 	var t0 := Time.get_ticks_msec()
 	var kk := {}
 	for k in q:
-		seed(k * 31 + 5)
+		if Time.get_ticks_msec() > fino:
+			q = k
+			break
+		seed(k * 31 + 5 + int(OS.get_environment("SEME")) * 100000)
 		var gg := []
 		var n := liv.size()
 		for i in n:
@@ -51,6 +55,7 @@ func _init() -> void:
 		for x in pt[l]:
 			s += x
 		print("livello %d: media %.1f PV, vittorie %d" % [l, s / pt[l].size(), int(vinte.get(l, 0))])
+	print("partite ", q, ", vittorie ", vinte)
 	print("round medi %.1f, %.1f s a partita, azioni %s" % [float(rd) / q, (Time.get_ticks_msec() - t0) / 1000.0 / q, az])
 	print(kk)
 	quit()

@@ -10,12 +10,14 @@ static var W := {
 	"comm": .10, "pesca": .26, "pesca_dopo": .28, "bonus_v": .28, "bene": .32, "wf": .50, "tk": .15, "pre": 1.15, "scarta": .16, "altro": .20, "tempo": .55, "avv": .35,
 }
 
-const PROVE := {1: 1, 2: 4, 3: 12}
-const PROF := {1: 1, 2: 1, 3: 2}     # quanti round si simulano
+const PROVE := {1: 1, 2: 8, 3: 32}
+const PRIORE := {2: 1.2, 3: 1.2}                    # quanto conta la stima veloce accanto alle simulazioni (non con due azioni insieme)
+const CASO := {1: 2.0, 2: .3, 3: .3}        # quanto è distratta la scelta veloce dell'azione
+const MANO := .7                            # nelle simulazioni le carte in mano contano un po' meno
 
 static func scegli(m: Motore, i: int) -> Array:
 	var d: Dictionary = m.S.g[i].pend
-	var r: Array = decidi(m, i, d)
+	var r: Array = simula(m, i) if pensa(m, i, d) else decidi(m, i, d)
 	if not m.valida(i, r):
 		r = ripiego(m, i, d)
 	return r
@@ -39,6 +41,19 @@ static func rimasti(m: Motore) -> float:
 	var per_pv := float(m.S.pv) / maxf(2.0, spesi * 1.6)
 	return clampf(minf(per_carte, per_pv), 0.0, 9.0)
 static func motore_carta(m: Motore, i: int, x: Dictionary) -> float:
+	## come motore_carta1, ricordando i conti già fatti finché il tableau non cambia
+	var g: Dictionary = m.S.g[i]
+	var k: int = hash([g.tab, g.danni, g.oort])
+	var q: Variant = m.memo.get(i)
+	if q == null or q[0] != k:
+		q = [k, {}]
+		m.memo[i] = q
+	var r: Variant = q[1].get(x.i)
+	if r == null:
+		r = motore_carta1(m, i, x)
+		q[1][x.i] = r
+	return r
+static func motore_carta1(m: Motore, i: int, x: Dictionary) -> float:
 	## quanto rende per round una carta, vista la mia situazione
 	var v := 0.0
 	var L := m.attive(i)
@@ -306,7 +321,7 @@ static func valuta(m: Motore, i: int) -> float:
 		vs.append(tieni(m, i, u, rem))
 	vs.sort()
 	vs.reverse()
-	var att := minf(1.0, rem * .45)
+	var att := minf(1.0, rem * .45) * MANO
 	for k in vs.size():
 		if k < 2:
 			v += (minf(vs[k], 7.0) * .30 + W.carta * .55) * att
@@ -335,7 +350,7 @@ static func decidi(m: Motore, i: int, d: Dictionary) -> Array:
 	var g: Dictionary = m.S.g[i]
 	var rem := rimasti(m)
 	match d.k:
-		"azione": return azione(m, i, d)
+		"azione": return azione_rapida(m, i, d, CASO.get(g.liv, .6))
 		"extra_su": return [0]
 		"partenza": return migliore(d, func(o): return valore_posa(m, i, m.S.t[o.id], 6.0) + randf() * .6 + affinita(m, i, m.S.t[o.id]))
 		"avvio_scarto", "pagamento", "esp_mix", "limite", "scarta_n", "salva_avvio":
@@ -761,12 +776,27 @@ static func prova(m: Motore, i: int, sc: Array, seme: int) -> float:
 	rimescola(s, i)
 	var rd: int = s.S.round
 	# gli altri: se hanno già scelto non lo si sa, quindi si prevede; chi sceglie per ultimo invece vede
+	var k0: String = s.S.g[i].pend.k
+	for j in s.S.g.size():
+		var h: Dictionary = s.S.g[j]
+		if j == i or h.has("rob"):
+			continue
+		if k0 == "azione" and not h.az.is_empty() and not s.S.get("vedono", []).has(i):
+			h.az = []
+			h.extra = ""
+			h.extra_su = ""
+			h.pend = null
+			h.coda = [["azione"]]
+		elif k0 == "posa":
+			h.posa = -1
+			h.pend = null
+			h.coda = [["svil_scegli" if s.S.fase == "II" else "col_scegli"]]
 	for j in s.S.g.size():
 		if j != i and s.S.g[j].pend != null and s.S.g[j].pend.k == "azione":
 			s.rispondi(j, azione_rapida(s, j, s.S.g[j].pend))
 	s.rispondi(i, sc)
 	var limite := 1500
-	var fino: int = rd + PROF[m.S.g[i].liv]
+	var fino: int = rd + 1
 	while not s.S.fine and s.S.round < fino and limite > 0:
 		limite -= 1
 		var fatto := false
@@ -810,31 +840,66 @@ static func candidati(m: Motore, i: int, d: Dictionary) -> Array:
 			if x.size() == 1:
 				L.append(x + [pr])
 	return L
-static func azione(m: Motore, i: int, d: Dictionary) -> Array:
-	var liv: int = m.S.g[i].liv
-	if liv <= 1:
-		return azione_rapida(m, i, d, 1.2)
-	var prove: int = PROVE[liv]
-	return scegli_da(m, i, d, candidati(m, i, d), prove)
-static func scegli_da(m: Motore, i: int, d: Dictionary, L: Array, prove: int) -> Array:
-	var base := randi()
+static func pensa(m: Motore, i: int, d: Dictionary) -> bool:
+	## questa decisione merita le simulazioni? L'azione e la carta da giocare, dal livello 2
+	return m.S.g[i].liv > 1 and d.k in ["azione", "posa"]
+static func ricerca(m: Motore, i: int) -> Dictionary:
+	## prepara il confronto: L scelte possibili, tot somma dei risultati, vivi quelle ancora in gara
+	var d: Dictionary = m.S.g[i].pend
+	var L := []
+	if d.k == "posa":
+		L.append([])
+		for k in d.opz.size():
+			L.append([k])
+	else:
+		L = candidati(m, i, d)
 	var tot := []
+	tot.resize(L.size())
+	tot.fill(0.0)
+	var pr: float = PRIORE.get(m.S.g[i].liv, 0.0) if not m.S.cfg.due else 0.0
+	var stima := []
+	var v := stima_azioni(m, i) if pr > 0 and d.k == "azione" else {}
 	for x in L:
-		tot.append(0.0)
-	for q in prove:
-		for k in L.size():
-			tot[k] += prova(m, i, L[k], base + q * 977)
-	randomize()
-	return esito(m, i, d, L, tot, prove)
-static func esito(m: Motore, i: int, d: Dictionary, L: Array, tot: Array, prove: int) -> Array:
-	var b := 0
-	for k in L.size():
-		if tot[k] > tot[b]:
+		var e := 0.0
+		for k in x:
+			e += pr * float(v.get(d.opz[k].id, 0.0)) if not v.is_empty() else 0.0
+		stima.append(e)
+	return {"stima": stima, "i": i, "nd": d.nd, "L": L, "tot": tot, "vivi": range(L.size()), "k": 0, "q": 0, "prove": 5 if m.S.cfg.due and m.S.g[i].liv == 2 and d.k == "azione" else PROVE[m.S.g[i].liv], "base": randi()}
+static func passo(m: Motore, r: Dictionary) -> bool:
+	## una simulazione; ritorna vero quando il confronto è finito
+	if r.L.size() < 2:
+		return true
+	var z: int = r.vivi[r.k]
+	r.tot[z] += prova(m, r.i, r.L[z], r.base + r.q * 977) + r.stima[z]
+	r.k += 1
+	if r.k < r.vivi.size():
+		return false
+	r.k = 0
+	r.q += 1
+	# le scelte peggiori escono presto: il tempo va a quelle che si giocano il posto
+	var tengo: int = r.vivi.size()
+	if r.q in [4, 8, 16]:
+		tengo = maxi(2 if r.q == 16 else 3, ceili(tengo / 2.0))
+	if tengo < r.vivi.size():
+		r.vivi.sort_custom(func(a, b): return r.tot[a] > r.tot[b])
+		r.vivi = r.vivi.slice(0, tengo)
+	return r.q >= r.prove
+static func esito(m: Motore, r: Dictionary) -> Array:
+	var d: Dictionary = m.S.g[r.i].pend
+	var b: int = r.vivi[0]
+	for k in r.vivi:
+		if r.tot[k] > r.tot[b]:
 			b = k
-	var r: Array = L[b].duplicate()
+	var x: Array = r.L[b].duplicate()
 	# la Ricerca costa solo la carta: la si usa presto, quando la mano non ha una direzione
-	if m.livello() == 3 and r.size() == d.serve and m.S.round >= 2 and m.S.round <= 6 and randf() < .22:
+	if d.k == "azione" and m.livello() == 3 and x.size() == d.serve and m.S.round >= 2 and m.S.round <= 6 and randf() < .22:
 		for k in d.opz.size():
 			if d.opz[k].id == "C":
-				r.append(k)
-	return r
+				x.append(k)
+	return x
+static func simula(m: Motore, i: int) -> Array:
+	var r := ricerca(m, i)
+	while not passo(m, r):
+		pass
+	randomize()
+	return esito(m, r)

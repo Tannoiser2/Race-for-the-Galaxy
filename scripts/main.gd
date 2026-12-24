@@ -551,31 +551,26 @@ func _lavora_ia() -> void:
 			_ia = {}
 			return
 		var t0 := Time.get_ticks_msec()
-		while Time.get_ticks_msec() - t0 < 12:
-			_ia.tot[_ia.k] += IA.prova(m, i, _ia.L[_ia.k], _ia.base + _ia.q * 977)
+		while Time.get_ticks_msec() - t0 < 18:
+			var finito: bool = IA.passo(m, _ia) or (_ia.q >= 4 and Time.get_ticks_msec() - int(_ia.da) > int(_ia.tetto))
 			randomize()
-			_ia.k += 1
-			if _ia.k == _ia.L.size():
-				_ia.k = 0
-				_ia.q += 1
-				if _ia.q >= _ia.prove:
-					var r := IA.esito(m, i, m.S.g[i].pend, _ia.L, _ia.tot, _ia.prove)
-					_ia = {}
-					if not m.rispondi(i, r):
-						m.rispondi(i, IA.ripiego(m, i, m.S.g[i].pend))
-					_cambiato()
-					return
+			if finito:
+				var r := IA.esito(m, _ia)
+				_ia = {}
+				if not m.rispondi(i, r):
+					m.rispondi(i, IA.ripiego(m, i, m.S.g[i].pend))
+				_cambiato()
+				return
 		return
 	for i in m.ordine():
 		var g: Dictionary = m.S.g[i]
 		if not g.ia or g.pend == null:
 			continue
-		if g.pend.k == "azione" and g.liv > 1:
-			var L := IA.candidati(m, i, g.pend)
-			var tot := []
-			tot.resize(L.size())
-			tot.fill(0.0)
-			_ia = {"i": i, "nd": g.pend.nd, "L": L, "tot": tot, "k": 0, "q": 0, "prove": IA.PROVE[g.liv], "base": randi()}
+		if IA.pensa(m, i, g.pend):
+			_ia = IA.ricerca(m, i)
+			# su un dispositivo lento non si aspetta all'infinito: dopo un po' decide con quello che ha visto
+			_ia.da = Time.get_ticks_msec()
+			_ia.tetto = 2000 if g.pend.k == "azione" else 900
 			return
 		if _pausa > 0:
 			return
