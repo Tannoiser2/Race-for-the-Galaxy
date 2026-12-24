@@ -7,7 +7,7 @@ Versione digitale in italiano del gioco di carte di Tom Lehmann (Rio Grande Game
 ## Cosa c'è
 
 - Gioco base, The Gathering Storm, Rebel vs Imperium, The Brink of War, Alien Artifacts, Xeno Invasion e i mondi iniziali promo.
-- Obiettivi, conquiste, Prestigio, gioco dell'Invasione, variante per due giocatori esperti.
+- Obiettivi, conquiste, Prestigio, gioco dell'Invasione, variante per due giocatori esperti, draft (intero o breve).
 - 280 carte, carte azione e dorsi tradotti in italiano sulla grafica originale.
 - Solitario contro il robot di The Gathering Storm, con i 16 mondi iniziali fino a The Brink of War e tre difficoltà.
 - Contro la IA (tre livelli), online con un codice di 4 lettere, oppure sulla TV: lo schermo fa da tavolo e ognuno gioca dal telefono con il QR code.
@@ -18,7 +18,6 @@ Versione digitale in italiano del gioco di carte di Tom Lehmann (Rio Grande Game
 
 - Alien Artifacts si gioca con le sole carte: il materiale di partenza non contiene la Sfera.
 - Le conquiste permettono un solo tentativo per giocatore in ogni fase.
-- Non c'è la variante draft.
 
 ## Com'è fatto
 

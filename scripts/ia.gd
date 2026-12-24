@@ -346,6 +346,7 @@ static func decidi(m: Motore, i: int, d: Dictionary) -> Array:
 				r.append([tieni(m, i, d.opz[k].id, rem), k])
 			r.sort_custom(func(a, b): return a[0] > b[0])
 			return r.slice(0, d.min).map(func(a): return a[1])
+		"draft": return [d.opz.map(func(o): return o.id).find(draft(m, i, m.S.dr.buste[i]))]
 		"salva_carta", "vincita": return migliore(d, func(o): return tieni(m, i, o.id, rem))
 		"posa": return posa(m, i, d, rem)
 		"metodo": return migliore(d, func(o): return {"conquista": 2.0, "paga": 1.5 - .2 * float(o.id.get("costo", 0)), "invadi": .6 + (2.0 if o.id.get("via", {}).get("pre", false) else 0.0)}[o.id.m])
@@ -688,8 +689,58 @@ static func azione_rapida(m: Motore, i: int, d: Dictionary, caso := .6) -> Array
 		if r.size() == d.serve:
 			break
 	return r
+static func draft(m: Motore, i: int, busta: Array) -> int:
+	## quale carta tenere: quanto rende, quanto costa e come va d'accordo con quelle già prese
+	var prese: Array = m.S.g[i].mz
+	var mil := 0
+	var sei := 0
+	for u in prese:
+		var y := m.c(u)
+		mil += 1 if y.mil else 0
+		sei += 1 if not y.v.is_empty() else 0
+		for p in y.P[3]:
+			if p.k.has("EXTRA_MILITARY") and p.v > 0:
+				mil += 1
+	var parte := clampf(float(mil) / maxf(4.0, prese.size()), 0.0, 1.0)
+	var b := -1e9
+	var r: int = busta[0]
+	for u in busta:
+		var x := m.c(u)
+		var v: float = x.pv + motore_carta(m, i, x) * 4.0 + (W.wf if x.wf else 0.0) + (W.pre if x.F.has("PRESTIGE") else 0.0)
+		v -= x.c * (.55 - .5 * parte if x.mil else .42)
+		if not x.v.is_empty():
+			v += 2.2 - .6 * sei
+			for w in prese:
+				for z in x.v:
+					if vale_idx(m, i, m.c(w), z):
+						v += .12
+						break
+		for w in prese:
+			if not m.c(w).v.is_empty():
+				for z in m.c(w).v:
+					if vale_idx(m, i, x, z):
+						v += .35
+						break
+		if prese.any(func(w): return m.S.t[w] == m.S.t[u]) and x.t == "s":
+			v -= 1.0
+		if v > b:
+			b = v
+			r = u
+	return r
 static func rimescola(m: Motore, i: int) -> void:
 	## la IA non sa che carte hanno gli altri né l'ordine del mazzo
+	if m.S.cfg.get("draft", 0):
+		for j in m.S.g.size():
+			var g: Dictionary = m.S.g[j]
+			var q: int = g.mano.size()
+			if j != i:
+				g.mz.append_array(g.mano)
+			m.mescola(g.mz)
+			if j != i:
+				g.mano = []
+				for k in q:
+					g.mano.append(g.mz.pop_back())
+		return
 	var tutte: Array = m.S.mazzo
 	var q := []
 	for j in m.S.g.size():

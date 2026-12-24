@@ -204,7 +204,7 @@ function paginaGioco() {
   const usate = new Set((d && !v.fine ? d.opz : []).filter((o) => o.u !== undefined).map((o) => o.u));
   const resto = mia.mano.filter((x) => !(d && d.mano && usate.has(x[0])));
   if (resto.length) {
-    app.appendChild(el('h2', { testo: d?.mano && usate.size ? 'Il resto della mano' : 'La tua mano' }));
+    app.appendChild(el('h2', { testo: v.fase === 'draft' ? `Le carte scelte finora (${Math.max(0, resto.length - 2)}) e i tuoi mondi iniziali` : d?.mano && usate.size ? 'Il resto della mano' : 'La tua mano' }));
     app.appendChild(el('div', { classe: 'griglia tante' }, resto.map((x) => carta(x[1], { classe: d?.mano ? 'no' : '', sotto: '' }))));
   }
   app.appendChild(el('h2', { testo: `Il tuo impero (${io.tab.length} ${io.tab.length === 1 ? 'carta' : 'carte'})` }));

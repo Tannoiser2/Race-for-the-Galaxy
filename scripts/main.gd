@@ -16,7 +16,7 @@ var v := {}
 var mia := {}
 var sel := []
 var inviata := -1
-var scelte := {"esp": "base", "obiettivi": true, "conquiste": false, "invasione": false, "promo": false, "due": false, "ia": 2, "liv": 2, "nome": "Comandante", "audio": true, "diff": 2}
+var scelte := {"esp": "base", "obiettivi": true, "conquiste": false, "invasione": false, "promo": false, "due": false, "ia": 2, "liv": 2, "nome": "Comandante", "audio": true, "diff": 2, "draft": 0}
 var solo := false              # solitario contro il robot
 var posti := []                # lobby: {uid, nome}
 var url_stanza := ""
@@ -189,26 +189,28 @@ func _prepara(q: String) -> void:
 	# opzioni della partita
 	var o := [["obiettivi", "Obiettivi", "6 tessere da 3 e 5 PV", scelte.esp in ["gs", "rvi", "bow"]], ["conquiste", "Conquiste", "Attacca i mondi degli altri", scelte.esp in ["rvi", "bow"]], ["invasione", "Gioco dell'Invasione", "Gli Xeno attaccano dal terzo round", scelte.esp == "xi"],
 		["due", "Due giocatori esperti", "In due: due azioni a testa", q != "ia" or scelte.ia == 1], ["promo", "Mondi iniziali promo", "Sei mondi in più tra cui partire", true]]
+	var dm: int = Motore.MAX_DRAFT.get(scelte.esp, 0)
+	o.append(["draft", "Draft", ["Ognuno si fa il suo mazzo", "Tutte le carte, una alla volta", "Circa 40 carte a testa"][scelte.draft] if dm and (q != "ia" or scelte.ia < dm) else ("Al massimo in %d" % dm if dm else "Da Gathering Storm in poi"), dm > 0 and (q != "ia" or scelte.ia < dm)])
 	var x := mx
-	var ow := (w - 4 * 16) / 5
+	var ow := (w - (o.size() - 1) * 16) / o.size()
 	for k in o.size():
-		var on: bool = scelte[o[k][0]] and o[k][3]
+		var on: bool = int(scelte[o[k][0]]) > 0 and o[k][3]
 		var b := UI.bottone_scuro("", func():
-			scelte[o[k][0]] = not scelte[o[k][0]]
+			scelte[o[k][0]] = (scelte.draft + 1) % 3 if o[k][0] == "draft" else not scelte[o[k][0]]
 			suona("tocca")
 			_prepara(modo), ow, 24, false)
 		b.disabled = not o[k][3]
 		b.add_theme_stylebox_override("normal", UI.riquadro(Color(0.14, 0.22, 0.38) if on else Color(0.05, 0.08, 0.15, .95), UI.ORO if on else Color(UI.NEON, .4), 3 if on else 2, 10, 6))
 		b.add_theme_stylebox_override("disabled", UI.riquadro(Color(0.04, 0.05, 0.08, .8), Color(UI.NEON, .12), 2, 10, 6))
-		_metti(c, b, Rect2(x, y, ow, 96))
+		_metti(c, b, Rect2(x, y, ow, 112))
 		var col := UI.GHIACCIO if o[k][3] else Color(UI.GRIGIO, .35)
 		_metti(b, UI.titolo(o[k][1], int(minf(28, ow / 11)), UI.ORO if on else col), Rect2(16, 6, ow - 80, 40))
-		var st := UI.titolo(("Sì" if on else "No") if o[k][3] else "", 26, UI.ORO if on else UI.GRIGIO)
+		var st := UI.titolo((["No", "Intero", "Breve"][scelte.draft] if o[k][0] == "draft" else ("Sì" if on else "No")) if o[k][3] else "", 26, UI.ORO if on else UI.GRIGIO)
 		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_metti(b, st, Rect2(ow - 70, 6, 54, 40))
-		_metti(b, UI.testo(o[k][2], int(minf(20, ow / 17)), Color(UI.GRIGIO, 1.0 if o[k][3] else .35)), Rect2(16, 50, ow - 28, 32))
+		_metti(b, UI.paragrafo(o[k][2], ow - 26, 20, Color(UI.GRIGIO, 1.0 if o[k][3] else .35)), Rect2(14, 46, ow - 26, 58))
 		x += ow + 16
-	y += 122
+	y += 134
 	# avversari e nome
 	if q == "ia":
 		scelte.ia = clampi(scelte.ia, 1, MAX_G[scelte.esp] - 1)
@@ -373,6 +375,9 @@ func _stanza() -> void:
 	for k in [["obiettivi", "obiettivi", ["gs", "rvi", "bow"]], ["conquiste", "conquiste", ["rvi", "bow"]], ["invasione", "gioco dell'Invasione", ["xi"]], ["due", "due giocatori esperti", ["base", "gs", "rvi", "bow", "aa", "xi"]], ["promo", "mondi promo", ["base", "gs", "rvi", "bow", "aa", "xi"]]]:
 		if scelte[k[0]] and scelte.esp in k[2]:
 			opz.append(k[1])
+	var dm: int = Motore.MAX_DRAFT.get(scelte.esp, 0)
+	if scelte.draft and dm:
+		opz.append(("draft" if scelte.draft == 1 else "draft breve") if _giocatori_stanza().size() <= dm else "niente draft: si fa al massimo in %d" % dm)
 	_metti(c, UI.testo("Con " + ", ".join(opz) if not opz.is_empty() else "Regole normali", 24, UI.GRIGIO), Rect2(x, 122, w, 34))
 	var L := _giocatori_stanza()
 	var mxg: int = MAX_G[scelte.esp]
@@ -432,7 +437,7 @@ func _avvia_partita() -> void:
 		for p in _giocatori_stanza():
 			gg.append({"uid": p.uid, "nome": p.nome, "ia": p.get("ia", false), "liv": scelte.liv, "col": gg.size()})
 	m = Motore.new()
-	m.nuova({"esp": scelte.esp, "obiettivi": scelte.obiettivi, "conquiste": scelte.conquiste, "invasione": scelte.invasione, "promo": scelte.promo, "due": scelte.due}, gg)
+	m.nuova({"esp": scelte.esp, "obiettivi": scelte.obiettivi, "conquiste": scelte.conquiste, "invasione": scelte.invasione, "promo": scelte.promo, "due": scelte.due, "draft": scelte.draft}, gg)
 	_nuovo_codice()
 	_entra_gioco()
 func _nuovo_codice() -> void:
@@ -898,7 +903,7 @@ func _rivincita() -> void:
 	for g in m.S.g:
 		gg.append({"uid": g.uid, "nome": g.nome, "ia": g.ia, "liv": g.liv, "col": g.col})
 	var cfg: Dictionary = {}
-	for k in ["esp", "obiettivi", "conquiste", "invasione", "promo", "due", "robot", "diff"]:
+	for k in ["esp", "obiettivi", "conquiste", "invasione", "promo", "due", "robot", "diff", "draft"]:
 		cfg[k] = m.S.cfg.get(k, false)
 	m = Motore.new()
 	m.nuova(cfg, gg)

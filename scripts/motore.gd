@@ -40,6 +40,9 @@ const CATEGORIE := ["Sviluppo con +1 o +2 Militare", "Mondo militare con bonus, 
 const ONDE := {1: [3, 3, 1, 1, 2, 2, 2, 4, 4, 5, 6], 2: [7, 7, 8, 8, 9, 9, 10, 11, 12, 13, 14], 3: [18, 18, 18, 18, 15, 16, 17, 20, 21, 22, 19, 19, 19, 23, 23, 24, 24]}
 const FORZA_INV := {1: 0, 2: 1, 3: -1, 4: 2, 5: 3, 6: 4, 7: 0, 8: 1, 9: 2, 10: 3, 11: 4, 12: 5, 13: 6, 14: 7, 15: 103, 16: 104, 17: 105, 18: 3, 19: 4, 20: 5, 21: 6, 22: 7, 23: 8, 24: 9}
 const RESPINTA := {2: 22, 3: 28, 4: 33, 5: 39}
+const MAX_DRAFT := {"gs": 3, "rvi": 5, "bow": 6}      # giocatori ammessi dal regolamento
+const BUSTA := {2: 5, 3: 5, 4: 7, 5: 9, 6: 9}          # carte per busta in The Brink of War; prima sempre 5
+const DRAFT_BREVE := 40
 const PREMI := {2: [1, 2], 3: [1, 1, 2], 4: [1, 1, 1, 2], 5: [1, 1, 1, 2, 2]}
 
 static var C: Array = []          # dati delle carte
@@ -184,16 +187,23 @@ func scrivi(t: String, i := -1, u := -1) -> void:
 		S.ult = {"i": i, "u": u}
 	if S.log.size() > 80:
 		S.log = S.log.slice(-80)
-func gira() -> int:
+func mz(i: int) -> Array:
+	## il mazzo da cui pesca un giocatore: col draft ognuno ha il suo
+	return S.g[i].mz if S.cfg.get("draft", 0) else S.mazzo
+func sg(i: int) -> Array:
+	return S.g[i].sg if S.cfg.get("draft", 0) else S.scarti
+func gira(i: int) -> int:
 	## una carta dal mazzo, rimescolando gli scarti quando serve; -1 se non ce ne sono
-	if S.mazzo.is_empty():
-		if S.scarti.is_empty():
+	var m := mz(i)
+	if m.is_empty():
+		var x := sg(i)
+		if x.is_empty():
 			return -1
-		S.mazzo = S.scarti
-		S.scarti = []
-		mescola(S.mazzo)
-		scrivi("Il mazzo è finito: si rimescolano gli scarti")
-	return S.mazzo.pop_back()
+		m.append_array(x)
+		x.clear()
+		mescola(m)
+		scrivi("%s ha finito il mazzo: rimescola i suoi scarti" % S.g[i].nome if S.cfg.get("draft", 0) else "Il mazzo è finito: si rimescolano gli scarti")
+	return m.pop_back()
 func mescola(a: Array) -> void:
 	for i in range(a.size() - 1, 0, -1):
 		var j := randi() % (i + 1)
@@ -203,7 +213,7 @@ func mescola(a: Array) -> void:
 func pesca(i: int, n: int) -> Array:
 	var r := []
 	for k in n:
-		var u := gira()
+		var u := gira(i)
 		if u < 0:
 			break
 		S.g[i].mano.append(u)
@@ -213,7 +223,7 @@ func pesca(i: int, n: int) -> Array:
 func scarta(i: int, us: Array) -> void:
 	for u in us:
 		S.g[i].mano.erase(u)
-		S.scarti.append(u)
+		sg(i).append(u)
 func dai_pv(i: int, n: int) -> void:
 	if n <= 0:
 		return
@@ -246,7 +256,7 @@ func aggiorna_capo() -> void:
 	else:
 		S.capo = {"i": -1, "sopra": 0, "pari": chi}
 func metti_bene(i: int, mondo: int) -> bool:
-	var u := gira()
+	var u := gira(i)
 	if u < 0:
 		return false
 	var k := str(mondo)
@@ -259,7 +269,7 @@ func togli_bene(i: int, m: Array) -> void:
 	S.g[i].merci[k].erase(m[1])
 	if S.g[i].merci[k].is_empty():
 		S.g[i].merci.erase(k)
-	S.scarti.append(m[1])
+	sg(i).append(m[1])
 func storia(i: int, u: int, q: String) -> void:
 	## per il replay finale: q = "+" carta giocata, "-" tolta, "p" presa a un avversario
 	if not muto:
@@ -271,13 +281,13 @@ func togli_da_tableau(i: int, u: int, scarto := true) -> void:
 	g.danni.erase(u)
 	var k := str(u)
 	if g.merci.has(k):
-		S.scarti.append_array(g.merci[k])
+		sg(i).append_array(g.merci[k])
 		g.merci.erase(k)
 	if ha(u, "START_SAVE"):
-		S.scarti.append_array(g.sotto)
+		sg(i).append_array(g.sotto)
 		g.sotto = []
 	if scarto:
-		S.scarti.append(u)
+		sg(i).append(u)
 
 # ---------------------------------------------------------------- preparazione
 func nuova(cfg: Dictionary, giocatori: Array) -> void:
@@ -300,6 +310,7 @@ func nuova(cfg: Dictionary, giocatori: Array) -> void:
 		cfg.conquiste = false
 		cfg.promo = false
 	cfg.due = cfg.get("due", false) and n == 2
+	cfg.draft = int(cfg.get("draft", 0)) if not cfg.robot and n <= MAX_DRAFT.get(cfg.esp, 0) else 0
 	# le espansioni 1-3 si sommano, Alien Artifacts e Xeno Invasion si usano col solo gioco base
 	var catena := [0]
 	if lv <= 3:
@@ -326,13 +337,18 @@ func nuova(cfg: Dictionary, giocatori: Array) -> void:
 		S.g.append({"nome": d.nome, "uid": d.get("uid", ""), "ia": d.get("ia", false), "liv": d.get("liv", 2), "col": d.get("col", S.g.size()), "mano": [], "tab": [], "merci": {}, "pv": 0, "pre": 0, "pre_fase": 0,
 			"sotto": [], "az": [], "extra": "", "extra_su": "", "speciale": false, "inizio": [], "usati": {}, "coda": [], "pend": null, "nd": base_nd, "danni": [], "premi": 0, "contrib": 0, "oort": "NOVELTY",
 			"ob": [], "g3": 0, "prod": [], "posati": [], "mt": 0, "mtx": 0, "sc": 0, "bonus": 0, "colonizzato": 0, "pescate": 0, "stat": []})
+	if cfg.draft:
+		for g in S.g:
+			g.mz = []
+			g.sg = []
+			g.auto = g.ia
 	if cfg.robot:
 		S.g[1].ia = true
 		S.g[1].rob = {}
 	S.pv = 12 * n + (5 if lv == 3 else 0)
 	S.pv0 = S.pv
 	mescola(partenze)
-	var doppia := lv >= 2
+	var doppia: bool = lv >= 2 or cfg.draft > 0
 	var rosse := partenze.filter(func(i): return C[i].F.has("START_RED"))
 	var blu := partenze.filter(func(i): return C[i].F.has("START_BLUE"))
 	var resto := []
@@ -384,10 +400,96 @@ func nuova(cfg: Dictionary, giocatori: Array) -> void:
 				S.g[i].scartata = us[1]
 				S.g[i].partenze = [us[0]]
 			continue
+		if not cfg.draft:
+			pesca(i, 6)
+			S.g[i].coda.append(["avvio"])
+	S.agenda = [["draft_giro"]] if cfg.draft else [["avvio_fine"]]
+	if cfg.draft:
+		S.fase = "draft"
+		var x := draft_carte(0)
+		var q: int = S.mazzo.size()
+		S.dr = {"giro": 0, "giri": 0, "buste": [], "k": 0}
+		var prese := 0
+		while x > 0:
+			S.dr.giri += 1
+			q -= x * n
+			prese += x
+			x = draft_carte(prese, q)
+	avanza()
+
+# ---------------------------------------------------------------- draft
+func draft_carte(prese: int, resto := -1) -> int:
+	## quante carte ha ogni busta del prossimo giro; 0 = il draft è finito
+	var n: int = S.g.size()
+	if resto < 0:
+		resto = S.mazzo.size()
+	if S.cfg.draft == 2 and prese >= DRAFT_BREVE:
+		return 0
+	var k: int = BUSTA[n] if livello() == 3 else 5
+	if resto >= k * n:
+		return k
+	# in The Brink of War l'ultimo giro usa anche il resto
+	return resto / n if livello() == 3 else 0
+func a_draft_giro() -> void:
+	var k := draft_carte(S.g[0].mz.size())
+	if k == 0:
+		draft_fine()
+		return
+	S.dr.giro += 1
+	S.dr.buste = []
+	for i in S.g.size():
+		var b := []
+		for z in k:
+			b.append(S.mazzo.pop_back())
+		S.dr.buste.append(b)
+	draft_chiedi()
+func draft_verso() -> int:
+	return 1 if int(S.dr.giro) % 2 == 1 else -1
+func draft_chiedi() -> void:
+	for g in S.g:
+		g.coda.append(["draft"])
+	S.agenda.push_front(["draft_passa"])
+func p_draft(i: int) -> void:
+	var g: Dictionary = S.g[i]
+	var b: Array = S.dr.buste[i]
+	if b.size() == 1 or g.auto:
+		g.presa = b[0] if b.size() == 1 else IA.draft(self, i, b)
+		return
+	var n: int = S.g.size()
+	var a: String = S.g[(i + draft_verso() + n) % n].nome
+	chiedi(i, "draft", "Draft, giro %d di %d: scegli una carta, le altre passano a %s" % [S.dr.giro, S.dr.giri, a], b.map(func(u): return {"id": u, "c": u}), 0, 1, {"passa": "Completa la IA"})
+func r_draft(i: int, _d: Dictionary, sc: Array) -> void:
+	if sc.is_empty():
+		S.g[i].auto = true
+		S.g[i].presa = IA.draft(self, i, S.dr.buste[i])
+	else:
+		S.g[i].presa = sc[0].id
+func a_draft_passa() -> void:
+	var n: int = S.g.size()
+	var nuove := []
+	nuove.resize(n)
+	for i in n:
+		var g: Dictionary = S.g[i]
+		S.dr.buste[i].erase(g.presa)
+		g.mz.append(g.presa)
+		g.erase("presa")
+		nuove[(i + draft_verso() + n) % n] = S.dr.buste[i]
+	S.dr.buste = nuove
+	if nuove[0].is_empty():
+		S.agenda.push_front(["draft_giro"])
+	else:
+		draft_chiedi()
+func draft_fine() -> void:
+	S.fuori = S.mazzo.size()          # le carte avanzate escono dal gioco
+	S.mazzo = []
+	S.erase("dr")
+	S.fase = ""
+	for i in S.g.size():
+		mescola(S.g[i].mz)
+		scrivi("%s ha un mazzo di %d carte" % [S.g[i].nome, S.g[i].mz.size()], i)
 		pesca(i, 6)
 		S.g[i].coda.append(["avvio"])
-	S.agenda = [["avvio_fine"]]
-	avanza()
+	S.agenda.append(["avvio_fine"])
 
 func p_avvio(i: int) -> void:
 	var g: Dictionary = S.g[i]
@@ -423,7 +525,10 @@ func a_avvio_fine() -> void:
 		g.tab.append(u)
 		storia(i, u, "+")
 		if g.has("scartata"):
-			S.mazzo.append(g.scartata)
+			if S.cfg.get("draft", 0):
+				sg(i).append(g.scartata)
+			else:
+				S.mazzo.append(g.scartata)
 			g.erase("scartata")
 		g.num = NUMERO.get(S.t[u], 50)
 		g.erase("partenze")
@@ -680,10 +785,10 @@ func r_cerca(i: int, _d: Dictionary, sc: Array) -> void:
 	scrivi("%s cerca: %s" % [S.g[i].nome, CATEGORIE[sc[0].id]], i)
 	cerca_ancora(i, sc[0].id, [], 0)
 func cerca_ancora(i: int, k: int, viste: Array, trovate: int) -> void:
-	var limite: int = S.mazzo.size() + S.scarti.size()
+	var limite: int = mz(i).size() + sg(i).size()
 	while limite > 0:
 		limite -= 1
-		var u := gira()
+		var u := gira(i)
 		if u < 0:
 			break
 		if combacia(k, c(u)):
@@ -693,7 +798,7 @@ func cerca_ancora(i: int, k: int, viste: Array, trovate: int) -> void:
 				chiedi(i, "cerca_tieni", "Trovata: %s" % nome(u), [{"id": 1, "c": u, "t": "Tieni %s" % nome(u)}, {"id": 0, "t": "Continua: la prossima la devi tenere"}], 1, 1, {"cat": k, "u": u, "viste": viste})
 			return
 		viste.append(u)
-	S.scarti.append_array(viste)
+	sg(i).append_array(viste)
 	S.g[i].extra = ""
 	scrivi("La ricerca di %s non trova nulla" % S.g[i].nome, i)
 func r_cerca_tieni(i: int, d: Dictionary, sc: Array) -> void:
@@ -703,7 +808,7 @@ func r_cerca_tieni(i: int, d: Dictionary, sc: Array) -> void:
 		d.viste.append(d.u)
 		cerca_ancora(i, d.cat, d.viste, 1)
 func cerca_fine(i: int, u: int, viste: Array) -> void:
-	S.scarti.append_array(viste)
+	sg(i).append_array(viste)
 	S.g[i].mano.append(u)
 	S.g[i].speciale = true
 	scrivi("%s prende %s" % [S.g[i].nome, nome(u)], i, u)
@@ -793,7 +898,7 @@ func p_esp_pesca(i: int) -> void:
 	else:
 		var o := []
 		for q in n:
-			var u := gira()
+			var u := gira(i)
 			if u >= 0:
 				o.append({"id": u, "c": u})
 		g.viste = o.size()
@@ -807,7 +912,7 @@ func r_esp_tieni(i: int, d: Dictionary, sc: Array) -> void:
 		if t.has(u):
 			S.g[i].mano.append(u)
 		else:
-			S.scarti.append(u)
+			sg(i).append(u)
 	scrivi("%s esplora: guarda %d carte e ne tiene %d" % [S.g[i].nome, d.nuove.size(), t.size()], i)
 
 # ---------------------------------------------------------------- II: Sviluppo
@@ -945,7 +1050,7 @@ func pagato(i: int, u: int, fase: int, via: Dictionary, us: Array) -> void:
 func p_salva_carta(i: int, us: Array) -> void:
 	chiedi(i, "salva_carta", "Quale carta del pagamento metti da parte?", us.map(func(u): return {"id": u, "c": u}), 1, 1)
 func r_salva_carta(i: int, _d: Dictionary, sc: Array) -> void:
-	S.scarti.erase(sc[0].id)
+	sg(i).erase(sc[0].id)
 	S.g[i].sotto.append(sc[0].id)
 func posa_sviluppo(i: int, u: int, spesa: int) -> void:
 	var g: Dictionary = S.g[i]
@@ -1214,7 +1319,7 @@ func a_col_rivela() -> void:
 			S.g[i].coda.append(["col_gira"])
 		S.g[i].coda.append(["col_dopo"])
 func p_col_gira(i: int) -> void:
-	var u := gira()
+	var u := gira(i)
 	if u < 0:
 		return
 	S.g[i].mano.append(u)
@@ -1837,7 +1942,7 @@ func r_cons_mano(i: int, d: Dictionary, sc: Array) -> void:
 	scarta(i, ids(sc))
 	incassa(i, p, 1 if p.k.has("CONSUME_TWO") else sc.size(), false)
 func r_fortuna(i: int, _d: Dictionary, sc: Array) -> void:
-	var u := gira()
+	var u := gira(i)
 	if u < 0:
 		return
 	var v: int = c(u).c
@@ -1845,14 +1950,14 @@ func r_fortuna(i: int, _d: Dictionary, sc: Array) -> void:
 		S.g[i].mano.append(u)
 		scrivi("%s punta sul %d, gira %s e la tiene" % [S.g[i].nome, sc[0].id, nome(u)], i, u)
 	else:
-		S.scarti.append(u)
+		sg(i).append(u)
 		scrivi("%s punta sul %d, ma esce %s (%d)" % [S.g[i].nome, sc[0].id, nome(u), v], i, u)
 func r_punta(i: int, _d: Dictionary, sc: Array) -> void:
 	var h: int = sc[0].id
 	var n: int = c(h).c
 	var L := []
 	for k in n:
-		var u := gira()
+		var u := gira(i)
 		if u >= 0:
 			L.append(u)
 	if L.any(func(u): return c(u).c > n):
@@ -1861,13 +1966,13 @@ func r_punta(i: int, _d: Dictionary, sc: Array) -> void:
 	else:
 		scrivi("%s punta %s e la perde" % [S.g[i].nome, nome(h)], i, h)
 		scarta(i, [h])
-		S.scarti.append_array(L)
+		sg(i).append_array(L)
 func r_vincita(i: int, d: Dictionary, sc: Array) -> void:
 	for u in d.L:
 		if u == sc[0].id:
 			S.g[i].mano.append(u)
 		else:
-			S.scarti.append(u)
+			sg(i).append(u)
 
 # ---------------------------------------------------------------- V: Produzione
 func p_prod_contributo(i: int) -> void:
@@ -2174,6 +2279,10 @@ func a_fine_round2() -> void:
 		if not S.g[i].has("rob") and attive(i).any(func(u): return ha(u, "TAKE_DISCARDS")):
 			for j in S.g.size():
 				if j != i:
+					if S.cfg.get("draft", 0):
+						# col draft non si prendono le carte altrui: se ne pescano altrettante dal proprio mazzo
+						pesca(i, S.g[j].get("scarti_fine", []).size())
+						continue
 					for u in S.g[j].get("scarti_fine", []):
 						if S.scarti.has(u):
 							S.scarti.erase(u)
@@ -2316,7 +2425,7 @@ func r_danno(i: int, _d: Dictionary, sc: Array) -> void:
 	S.g[i].danni.append(u)
 	var k := str(u)
 	if S.g[i].merci.has(k):
-		S.scarti.append_array(S.g[i].merci[k])
+		sg(i).append_array(S.g[i].merci[k])
 		S.g[i].merci.erase(k)
 	scrivi("%s è danneggiato" % nome(u), i, u)
 func a_controllo_fine() -> void:

@@ -26,6 +26,9 @@ static func fai(m: Motore) -> Dictionary:
 		v.g.append({"nome": g.nome, "uid": g.uid, "ia": g.ia, "col": g.col, "num": g.get("num", 0), "tab": g.tab.map(func(u): return [u, S.t[u]]), "beni": beni, "pv": g.pv, "pre": g.pre, "mano": g.mano.size(),
 			"az": g.az if S.rivelate else [], "scelto": not g.az.is_empty(), "extra": g.extra if S.rivelate else "", "danni": g.danni, "premi": g.premi, "contrib": g.contrib, "mil": m.militare(L), "milx": m.militare_xeno(i) if S.cfg.invasione else 0,
 			"tot": p.tot, "attende": g.pend != null, "sotto": g.sotto.size(), "nuove": g.posati, "stat": g.stat, "spec": g.speciale})
+		if g.has("mz"):
+			v.g[-1].mz = g.mz.size()
+			v.g[-1].auto = g.auto
 		if g.has("rob") and g.rob.has("cr"):
 			v.g[-1].rob = g.rob
 		if g.ia:
@@ -35,6 +38,14 @@ static func fai(m: Motore) -> Dictionary:
 			d = {"k": d.k, "tit": d.tit, "min": d.min, "max": d.max, "nd": d.nd, "mano": d.get("mano", false), "passa": d.get("passa", ""), "vinc": d.get("vinc", ""), "serve": d.get("serve", 0), "nuove": d.get("nuove", []),
 				"opz": d.opz.map(func(o): return _voce(m, o))}
 		var x := {"i": i, "mano": g.mano.map(func(u): return [u, S.t[u]]), "pend": d, "punti": p, "sotto": g.sotto.map(func(u): return [u, S.t[u]])}
+		if S.fase == "draft":
+			# durante il draft al posto della mano si vedono le carte già scelte, in ordine, e i mondi iniziali
+			var L2: Array = g.mz.duplicate()
+			L2.sort_custom(func(a, b):
+				var p2 := m.c(a)
+				var q2 := m.c(b)
+				return [p2.t, p2.mil, p2.c, p2.n] < [q2.t, q2.mil, q2.c, q2.n] if p2.t == q2.t and p2.mil == q2.mil else (p2.t < q2.t or (p2.t == q2.t and not p2.mil)))
+			x.mano = (g.partenze + L2).map(func(u): return [u, S.t[u]])
 		if vedono.has(i):
 			# chi sceglie per ultimo vede le azioni degli altri
 			x.spia = S.g.map(func(h): return h.az)

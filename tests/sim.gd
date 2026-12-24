@@ -8,9 +8,17 @@ func _init() -> void:
 	if a.size() > 0:
 		q = int(a[0])
 	var tipi := [["base", {}], ["base", {"due": true, "promo": true}], ["gs", {"obiettivi": true}], ["rvi", {"obiettivi": true, "conquiste": true}], ["bow", {"obiettivi": true, "conquiste": true}], ["bow", {"due": true, "conquiste": true}], ["aa", {}], ["xi", {}], ["xi", {"invasione": true}], ["xi", {"invasione": true, "due": true}]]
+	tipi += [["gs", {"draft": 1, "obiettivi": true}], ["rvi", {"draft": 1, "conquiste": true}], ["bow", {"draft": 1, "conquiste": true, "obiettivi": true}], ["bow", {"draft": 2, "due": true}]]
 	for w in Robot.NUMERI:
 		var e: String = ["base", "gs", "rvi", "bow"][0 if Robot.NUMERI[w] < 5 else (1 if Robot.NUMERI[w] < 9 else (2 if Robot.NUMERI[w] < 12 else 3))]
 		tipi.append([e, {"robot": true, "due": true, "mondo_robot": w, "diff": 1 + Robot.NUMERI[w] % 3}])
+	for n in range(2, 7):
+		var m = M.new()
+		var gg := []
+		for i in n:
+			gg.append({"nome": "G%d" % i, "ia": true})
+		m.nuova({"esp": "bow", "draft": 1}, gg)
+		print("draft Brink of War in ", n, ": carte a testa ", m.S.g[0].mz.size() + m.S.g[0].mano.size(), ", fuori ", m.S.fuori)
 	var err := 0
 	for t in tipi:
 		var tr := 0
@@ -19,6 +27,10 @@ func _init() -> void:
 		for k in q:
 			seed(k * 7 + 1)
 			var n: int = 2 if t[1].get("due", false) else 2 + k % (3 if t[0] in ["base"] else (5 if t[0] in ["rvi", "bow"] else 4))
+			if t[1].has("draft") and t[0] == "gs":
+				n = 2 + k % 2
+			elif t[1].has("draft") and t[0] == "rvi":
+				n = 2 + k % 4
 			var cfg: Dictionary = {"esp": t[0]}
 			cfg.merge(t[1])
 			var gg := []
@@ -79,7 +91,13 @@ func caso(d: Dictionary) -> Array:
 	a.shuffle()
 	return a.slice(0, n)
 func carte(m) -> int:
-	var n: int = m.S.mazzo.size() + m.S.scarti.size()
+	var n: int = m.S.mazzo.size() + m.S.scarti.size() + int(m.S.get("fuori", 0))
+	if m.S.has("dr"):
+		for b in m.S.dr.buste:
+			n += b.size()
+	for g in m.S.g:
+		if g.has("mz"):
+			n += g.mz.size() + g.sg.size()
 	for g in m.S.g:
 		n += g.mano.size() + g.tab.size() + g.sotto.size() + (1 if g.has("scartata") else 0) + (g.partenze.size() if g.has("partenze") and not g.tab.size() else 0)
 		if g.has("partenze") and g.has("scartata"):

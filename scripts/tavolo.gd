@@ -288,7 +288,7 @@ func barra(r: Rect2, kb: float) -> void:
 	fondo(r, s)
 	var h := r.size.y
 	var x := 14.0
-	etichetta("Round %d" % v.round, Rect2(x, 0, 150 * kb, h), int(32 * kb), UI.NEON, UI.font_titoli)
+	etichetta(("Draft" if v.fase == "draft" else "Round %d" % v.round), Rect2(x, 0, 150 * kb, h), int(32 * kb), UI.NEON, UI.font_titoli)
 	x += 152 * kb
 	# le fasi del round
 	var F := ["I", "II", "III", "IV", "V"]
@@ -306,7 +306,8 @@ func barra(r: Rect2, kb: float) -> void:
 		x += fw + 5
 	x += 10
 	x = gettone_pv(str(int(v.pv)), x, h * .2, h * .6)
-	x = gettone("mazzo", str(int(v.mazzo)), x, h * .2, h * .6)
+	if not v.cfg.get("draft", 0):
+		x = gettone("mazzo", str(int(v.mazzo)), x, h * .2, h * .6)
 	# obiettivi
 	for k in v.ob:
 		var o: Dictionary = v.ob[k]
@@ -367,6 +368,8 @@ func riquadro_giocatore(r: Rect2, i: int, grande := false) -> void:
 		x = pista_robot(g.rob, int(g.mano), x, iy, ih)
 	else:
 		x = gettone("mano", str(int(g.mano)), x, iy, ih)
+		if g.has("mz"):
+			x = gettone("mazzo", str(int(g.mz)), x, iy, ih)
 		x = gettone("mil", ("+" if g.mil > 0 else "") + str(int(g.mil)), x, iy, ih, Color(1, .72, .72))
 	if v.has("inv") and not stretto and not g.has("rob"):
 		x = gettone("mx", str(int(g.milx)), x, iy, ih, Color(.75, .82, 1))
@@ -380,7 +383,7 @@ func riquadro_giocatore(r: Rect2, i: int, grande := false) -> void:
 	if v.fase == "" and not v.riv:
 		stato = "sceglie" if g.attende else "pronto"
 	elif g.attende:
-		stato = "sta scegliendo" if io != i else "tocca a te"
+		stato = "sceglie" if io != i else "tocca a te"
 	if g.has("rob"):
 		stato = ""
 	if stato != "" and dx - x > 90:
@@ -542,7 +545,7 @@ func riga_decisione(r: Rect2, d: Dictionary, kb: float) -> void:
 func disegna_mano(r: Rect2, d: Dictionary) -> void:
 	var L: Array = me.get("mano", [])
 	if L.is_empty():
-		etichetta("Mano vuota", r, 26, Color(UI.GRIGIO, .5), null, HORIZONTAL_ALIGNMENT_CENTER)
+		etichetta("Qui vedrai le carte che scegli" if v.fase == "draft" else "Mano vuota", r, 26, Color(UI.GRIGIO, .5), null, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	var h := r.size.y - 8
 	var w := h * RAP

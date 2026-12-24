@@ -205,7 +205,7 @@ static func condannato(m: Motore, i: int) -> void:
 	var trovata := -1
 	while limite > 0 and trovata < 0:
 		limite -= 1
-		var u: int = m.gira()
+		var u: int = m.gira(i)
 		if u < 0:
 			break
 		if adatto(m, u, "p") and m.c(u).pv >= 3:
